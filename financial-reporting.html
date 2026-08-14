@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Reporting — Ram-Yum Financial</title>
+    <!-- Google Fonts: Glory and Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Glory:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+<style>
+  /* ── Financial Reporting page styles ── */
+  .toolbar-select {
+    padding: 8px 14px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-family: 'Glory', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333;
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+  }
+  .toolbar-btn {
+    padding: 8px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fff;
+    font-family: 'Glory', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .toolbar-btn:hover { background: #f5f5f5; border-color: #ccc; }
+  .toolbar-btn.primary { background: #7A0C11; color: #fff; border-color: #7A0C11; }
+  .toolbar-btn.primary:hover { background: #5a0a0d; }
+
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 900px) { .report-grid { grid-template-columns: 1fr; } }
+
+  .report-panel {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .report-panel h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+  }
+  .panel-sub {
+    font-size: 11px;
+    color: #aaa;
+    margin: 0 0 14px;
+  }
+  .chart-wrap {
+    position: relative;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .chart-wrap canvas { width: 100% !important; }
+  .report-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #ccc;
+    font-size: 13px;
+    padding: 30px 0;
+  }
+  .report-empty i { font-size: 28px; }
+
+  .table-panel {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .table-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+  .table-panel table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .table-panel thead tr {
+    background: #f8f9fa;
+    border-bottom: 2px solid #eee;
+  }
+  .table-panel th {
+    padding: 11px 16px;
+    font-weight: 700;
+    color: #666;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .table-panel td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f5f5f5;
+    color: #333;
+  }
+  .table-panel tr:last-child td { border-bottom: none; }
+  .table-panel tr:hover td { background: #fafafa; }
+  .empty-row td {
+    text-align: center;
+    color: #bbb;
+    font-style: italic;
+    padding: 28px 16px;
+  }
+  .mini-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .module-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" placeholder="Search receivable entries...">
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+            <button class="icon-btn" style="cursor: pointer;"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- ==================== SIDEBAR START ==================== -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="image/logo.png" alt="Ram-Yum Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>RAM-YUM</h1>
+                    <p>KOREAN & JAPANESE STORE</p>
+                </div>
+            </div>
+
+            <!-- Navigation Sidebar -->
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <div class="menu-section-title">TRANSACTION CORE</div>
+                <a href="general-ledger.html" class="nav-item"><i class="fa-solid fa-book"></i> General Ledger</a>
+                <a href="accounts-payable.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Accounts Payable (AP)</a>
+                <a href="accounts-receivable.html" class="nav-item"><i class="fa-solid fa-receipt"></i> Accounts Receivable (AR)</a>
+                <a href="disbursement-management.html" class="nav-item"><i class="fa-solid fa-money-bill-transfer"></i> Disbursement Management</a>
+                <a href="collection-management.html" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Collection Management</a>
+                <a href="budget-management.html" class="nav-item"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+                <a href="cash-management.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Cash Management</a>
+                <a href="financial-reporting.html" class="nav-item active"><i class="fa-solid fa-chart-pie"></i> Financial Reporting</a>
+                <a href="tax-management.html" class="nav-item"><i class="fa-solid fa-percent"></i> Tax Management</a>
+            </nav>
+
+            <div class="sidebar-user">
+    <div class="user-avatar">
+        <i class="fa-solid fa-circle-user"></i>
+    </div>
+    <div class="user-info">
+        <span class="user-name">Loading...</span>
+        <!-- Added the class "user-email" here to easily change it via JavaScript -->
+        <span class="user-email">loading@gmail.com</span> 
+    </div>
+    <i class="fa-solid fa-ellipsis-vertical user-more"></i>
+</div>
+        </aside>
+<!-- ==================== MAIN CONTENT AREA ==================== -->
+ <main class="content-area">
+
+            <!-- Page Heading & Controls -->
+            <div class="welcome-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <h2>Financial Reporting &amp; Analytics</h2>
+                    <p>Consolidated revenue, expenses, cash flow, budget, and tax performance for Ram-Yum Store</p>
+                </div>
+                <div id="reportControls" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <select id="periodSelect" class="toolbar-select">
+                        <option value="ALL">All Time</option>
+                        <option value="THIS_MONTH">This Month</option>
+                        <option value="LAST_MONTH">Last Month</option>
+                        <option value="THIS_YEAR">This Year</option>
+                    </select>
+                    <button id="refreshBtn" class="toolbar-btn"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+                    <button id="printBtn" class="toolbar-btn"><i class="fa-solid fa-print"></i> Print</button>
+                    <button id="exportBtn" class="toolbar-btn primary"><i class="fa-solid fa-file-export"></i> Export CSV</button>
+                </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <section class="stat-cards" style="margin-bottom: 24px;">
+                <div class="card">
+                    <h3 id="revenueCard" class="card-num" style="color: #27AE60;">₱0.00</h3>
+                    <p class="card-label">Total Revenue</p>
+                </div>
+                <div class="card">
+                    <h3 id="expenseCard" class="card-num" style="color: #EB5757;">₱0.00</h3>
+                    <p class="card-label">Total Expenses</p>
+                </div>
+                <div class="card">
+                    <h3 id="netIncomeCard" class="card-num" style="color: #2F80ED;">₱0.00</h3>
+                    <p class="card-label">Net Income</p>
+                </div>
+                <div class="card">
+                    <h3 id="marginCard" class="card-num" style="color: #F2994A;">0.0%</h3>
+                    <p class="card-label">Net Profit Margin</p>
+                </div>
+            </section>
+
+            <!-- Secondary KPI strip -->
+            <section class="stat-cards" style="margin-bottom: 24px;">
+                <div class="card">
+                    <h3 id="cashOnHandCard" class="card-num" style="color: #2e7d32;">₱0.00</h3>
+                    <p class="card-label">Cash on Hand (current)</p>
+                </div>
+                <div class="card">
+                    <h3 id="budgetUtilCard" class="card-num" style="color: #F2994A;">0.0%</h3>
+                    <p class="card-label" id="budgetUtilLabel">Budget Utilized</p>
+                </div>
+                <div class="card">
+                    <h3 id="taxPendingCard" class="card-num" style="color: #c62828;">₱0.00</h3>
+                    <p class="card-label" id="taxPendingLabel">Tax Pending Filing</p>
+                </div>
+            </section>
+
+            <!-- Chart Row 1 -->
+            <div class="report-grid">
+                <div class="report-panel">
+                    <h3><i class="fa-solid fa-chart-column" style="color:#CE1126; margin-right:6px;"></i>Revenue vs. Expenses</h3>
+                    <p class="panel-sub">By month, from General Ledger entries (accounts 4000 &amp; 5000)</p>
+                    <div id="revExpWrap" class="chart-wrap"><canvas id="revExpChart"></canvas></div>
+                </div>
+                <div class="report-panel">
+                    <h3><i class="fa-solid fa-money-bill-trend-up" style="color:#CE1126; margin-right:6px;"></i>Cash Flow Trend</h3>
+                    <p class="panel-sub">Cash in vs. cash out by month, from Cash Management</p>
+                    <div id="cashFlowWrap" class="chart-wrap"><canvas id="cashFlowChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Chart Row 2 -->
+            <div class="report-grid">
+                <div class="report-panel">
+                    <h3><i class="fa-solid fa-wallet" style="color:#CE1126; margin-right:6px;"></i>Budget Utilization by Category</h3>
+                    <p class="panel-sub">Allocated vs. spent, from Budget Management</p>
+                    <div id="budgetChartWrap" class="chart-wrap"><canvas id="budgetChart"></canvas></div>
+                </div>
+                <div class="report-panel">
+                    <h3><i class="fa-solid fa-percent" style="color:#CE1126; margin-right:6px;"></i>Tax: Filed vs. Pending</h3>
+                    <p class="panel-sub">From Tax Management records</p>
+                    <div id="taxChartWrap" class="chart-wrap"><canvas id="taxChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Income Statement -->
+            <div class="table-panel">
+                <div class="table-head">
+                    <span><i class="fa-solid fa-file-invoice" style="color:#CE1126; margin-right:6px;"></i>Income Statement Summary</span>
+                    <span id="incomeStatementPeriodLabel" style="font-size:12px; font-weight:500; color:#888;">All Time</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th style="text-align:right;">Total Debit</th>
+                            <th style="text-align:right;">Total Credit</th>
+                            <th style="text-align:right;">Net</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incomeStatementBody">
+                        <tr class="empty-row"><td colspan="6">No ledger entries yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Budget Performance -->
+            <div class="table-panel">
+                <div class="table-head">
+                    <span><i class="fa-solid fa-list-check" style="color:#CE1126; margin-right:6px;"></i>Budget Performance</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th style="text-align:right;">Allocated</th>
+                            <th style="text-align:right;">Spent</th>
+                            <th style="text-align:right;">Remaining</th>
+                            <th>Usage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="budgetPerfBody">
+                        <tr class="empty-row"><td colspan="6">No budget categories yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Consolidated Recent Activity -->
+            <div class="table-panel">
+                <div class="table-head">
+                    <span><i class="fa-solid fa-clock-rotate-left" style="color:#CE1126; margin-right:6px;"></i>Recent Activity — All Modules</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Module</th>
+                            <th>Description</th>
+                            <th style="text-align:right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityBody">
+                        <tr class="empty-row"><td colspan="4">No activity recorded yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== FINANCIAL REPORTING LOGIC ==================== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="roles.js"></script>
+    <script>
+    // ---------- Helpers ----------
+    function money(n) {
+        n = n || 0;
+        const sign = n < 0 ? '-' : '';
+        return sign + '₱' + Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseLabelDate(str) {
+        const d = new Date(str);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function monthKey(d) {
+        return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    // ---------- Period filtering ----------
+    function getPeriodRange(value) {
+        const now = new Date();
+        if (value === 'THIS_MONTH') {
+            return { start: new Date(now.getFullYear(), now.getMonth(), 1), end: new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59) };
+        }
+        if (value === 'LAST_MONTH') {
+            return { start: new Date(now.getFullYear(), now.getMonth() - 1, 1), end: new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59) };
+        }
+        if (value === 'THIS_YEAR') {
+            return { start: new Date(now.getFullYear(), 0, 1), end: new Date(now.getFullYear(), 11, 31, 23, 59, 59) };
+        }
+        return null; // ALL
+    }
+
+    function inRange(dateStr, range) {
+        if (!range) return true;
+        const d = parseLabelDate(dateStr);
+        if (!d) return false;
+        return d >= range.start && d <= range.end;
+    }
+
+    // ---------- DOM refs ----------
+    const periodSelect = document.getElementById('periodSelect');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const printBtn = document.getElementById('printBtn');
+    const exportBtn = document.getElementById('exportBtn');
+
+    const revenueCard = document.getElementById('revenueCard');
+    const expenseCard = document.getElementById('expenseCard');
+    const netIncomeCard = document.getElementById('netIncomeCard');
+    const marginCard = document.getElementById('marginCard');
+    const cashOnHandCard = document.getElementById('cashOnHandCard');
+    const budgetUtilCard = document.getElementById('budgetUtilCard');
+    const budgetUtilLabel = document.getElementById('budgetUtilLabel');
+    const taxPendingCard = document.getElementById('taxPendingCard');
+    const taxPendingLabel = document.getElementById('taxPendingLabel');
+    const incomeStatementPeriodLabel = document.getElementById('incomeStatementPeriodLabel');
+
+    const incomeStatementBody = document.getElementById('incomeStatementBody');
+    const budgetPerfBody = document.getElementById('budgetPerfBody');
+    const activityBody = document.getElementById('activityBody');
+
+    let revExpChart = null, cashFlowChart = null, budgetChart = null, taxChart = null;
+
+    
+    const ACCOUNT_LABELS = {
+        '1000': 'Cash at Hand',
+        '1200': 'Food Inventory',
+        '4000': 'Sales Revenue',
+        '5000': 'Store Rent Expense'
+    };
+
+    // ---------- Data loading (always fresh from localStorage) ----------
+    function loadData() {
+        return {
+            ledger: JSON.parse(localStorage.getItem('ledgerEntries')) || [],
+            cash: JSON.parse(localStorage.getItem('cashTransactions')) || [],
+            budgets: JSON.parse(localStorage.getItem('budgetCategories')) || [],
+            budgetActivity: JSON.parse(localStorage.getItem('budgetActivity')) || [],
+            taxRecords: JSON.parse(localStorage.getItem('taxRecords')) || [],
+            taxFilings: JSON.parse(localStorage.getItem('taxFilings')) || []
+        };
+    }
+
+    function chartColors() {
+        return { green: '#27AE60', red: '#EB5757', orange: '#F2994A', blue: '#2F80ED', gray: '#DDD' };
+    }
+
+    function toggleEmpty(wrapId, canvasId, hasData) {
+        const wrap = document.getElementById(wrapId);
+        const existingEmpty = wrap.querySelector('.report-empty');
+        const canvas = document.getElementById(canvasId);
+        if (hasData) {
+            if (existingEmpty) existingEmpty.remove();
+            canvas.style.display = 'block';
+        } else {
+            canvas.style.display = 'none';
+            if (!existingEmpty) {
+                const div = document.createElement('div');
+                div.className = 'report-empty';
+                div.innerHTML = '<i class="fa-solid fa-chart-simple"></i><span>Not enough data for this period yet.</span>';
+                wrap.appendChild(div);
+            }
+        }
+    }
+
+    // ---------- Main render ----------
+    function renderAll() {
+        const data = loadData();
+        const range = getPeriodRange(periodSelect.value);
+        const periodLabel = periodSelect.options[periodSelect.selectedIndex].text;
+        incomeStatementPeriodLabel.textContent = periodLabel;
+
+        const filteredLedger = data.ledger.filter(tx => inRange(tx.date, range));
+        const filteredCash = data.cash.filter(t => inRange(t.date, range));
+        const filteredTax = data.taxRecords.filter(r => inRange(r.date, range));
+
+        // ---- KPI: Revenue / Expenses / Net Income / Margin ----
+        const revenueEntries = filteredLedger.filter(tx => tx.account === '4000');
+        const expenseEntries = filteredLedger.filter(tx => tx.account === '5000');
+        const revenue = revenueEntries.reduce((s, tx) => s + (tx.credit - tx.debit), 0);
+        const expenses = expenseEntries.reduce((s, tx) => s + (tx.debit - tx.credit), 0);
+        const netIncome = revenue - expenses;
+        const margin = revenue > 0 ? (netIncome / revenue) * 100 : 0;
+
+        revenueCard.textContent = money(revenue);
+        expenseCard.textContent = money(expenses);
+        netIncomeCard.textContent = money(netIncome);
+        netIncomeCard.style.color = netIncome >= 0 ? '#2F80ED' : '#c62828';
+        marginCard.textContent = margin.toFixed(1) + '%';
+
+        // ---- Secondary KPIs (not period-filtered — these are current-state snapshots) ----
+        const cashOnHand = data.cash.reduce((s, t) => s + (t.type === 'in' ? t.amount : -t.amount), 0);
+        cashOnHandCard.textContent = money(cashOnHand);
+
+        const totalAllocated = data.budgets.reduce((s, b) => s + b.allocated, 0);
+        const totalSpent = data.budgets.reduce((s, b) => s + b.spent, 0);
+        const utilPct = totalAllocated > 0 ? (totalSpent / totalAllocated) * 100 : 0;
+        budgetUtilCard.textContent = utilPct.toFixed(1) + '%';
+        budgetUtilLabel.textContent = 'Budget Utilized (' + money(totalSpent) + ' of ' + money(totalAllocated) + ')';
+
+        const taxPending = data.taxRecords.filter(r => r.status === 'pending').reduce((s, r) => s + r.taxAmount, 0);
+        const pendingCount = data.taxRecords.filter(r => r.status === 'pending').length;
+        taxPendingCard.textContent = money(taxPending);
+        taxPendingLabel.textContent = 'Tax Pending Filing (' + pendingCount + ' record' + (pendingCount === 1 ? '' : 's') + ')';
+
+        renderRevExpChart(filteredLedger);
+        renderCashFlowChart(filteredCash);
+        renderBudgetChart(data.budgets);
+        renderTaxChart(filteredTax);
+        renderIncomeStatement(filteredLedger);
+        renderBudgetPerf(data.budgets);
+        renderActivity(data);
+    }
+
+    // ---------- Chart: Revenue vs Expenses by month ----------
+    function renderRevExpChart(ledger) {
+        const buckets = {};
+        ledger.forEach(tx => {
+            const d = parseLabelDate(tx.date);
+            if (!d) return;
+            const key = monthKey(d);
+            if (!buckets[key]) buckets[key] = { revenue: 0, expense: 0, order: d };
+            if (tx.account === '4000') buckets[key].revenue += (tx.credit - tx.debit);
+            if (tx.account === '5000') buckets[key].expense += (tx.debit - tx.credit);
+        });
+        const keys = Object.keys(buckets).sort((a, b) => buckets[a].order - buckets[b].order);
+        const hasData = keys.length > 0;
+        toggleEmpty('revExpWrap', 'revExpChart', hasData);
+        if (!hasData) { if (revExpChart) { revExpChart.destroy(); revExpChart = null; } return; }
+
+        const c = chartColors();
+        const ctx = document.getElementById('revExpChart').getContext('2d');
+        if (revExpChart) revExpChart.destroy();
+        revExpChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: keys,
+                datasets: [
+                    { label: 'Revenue', data: keys.map(k => buckets[k].revenue), backgroundColor: c.green, borderRadius: 4 },
+                    { label: 'Expenses', data: keys.map(k => buckets[k].expense), backgroundColor: c.red, borderRadius: 4 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                scales: { y: { beginAtZero: true, ticks: { callback: v => '₱' + v.toLocaleString() } } }
+            }
+        });
+    }
+
+    // ---------- Chart: Cash Flow Trend by month ----------
+    function renderCashFlowChart(cash) {
+        const buckets = {};
+        cash.forEach(t => {
+            const d = parseLabelDate(t.date);
+            if (!d) return;
+            const key = monthKey(d);
+            if (!buckets[key]) buckets[key] = { cashIn: 0, cashOut: 0, order: d };
+            if (t.type === 'in') buckets[key].cashIn += t.amount; else buckets[key].cashOut += t.amount;
+        });
+        const keys = Object.keys(buckets).sort((a, b) => buckets[a].order - buckets[b].order);
+        const hasData = keys.length > 0;
+        toggleEmpty('cashFlowWrap', 'cashFlowChart', hasData);
+        if (!hasData) { if (cashFlowChart) { cashFlowChart.destroy(); cashFlowChart = null; } return; }
+
+        const c = chartColors();
+        const ctx = document.getElementById('cashFlowChart').getContext('2d');
+        if (cashFlowChart) cashFlowChart.destroy();
+        cashFlowChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: keys,
+                datasets: [
+                    { label: 'Cash In', data: keys.map(k => buckets[k].cashIn), borderColor: c.green, backgroundColor: c.green, tension: 0.3, fill: false },
+                    { label: 'Cash Out', data: keys.map(k => buckets[k].cashOut), borderColor: c.orange, backgroundColor: c.orange, tension: 0.3, fill: false }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                scales: { y: { beginAtZero: true, ticks: { callback: v => '₱' + v.toLocaleString() } } }
+            }
+        });
+    }
+
+    // ---------- Chart: Budget Utilization ----------
+    function renderBudgetChart(budgets) {
+        const hasData = budgets.length > 0;
+        toggleEmpty('budgetChartWrap', 'budgetChart', hasData);
+        if (!hasData) { if (budgetChart) { budgetChart.destroy(); budgetChart = null; } return; }
+
+        const c = chartColors();
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        if (budgetChart) budgetChart.destroy();
+        budgetChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: budgets.map(b => b.name),
+                datasets: [
+                    { label: 'Allocated', data: budgets.map(b => b.allocated), backgroundColor: c.blue, borderRadius: 4 },
+                    { label: 'Spent', data: budgets.map(b => b.spent), backgroundColor: c.red, borderRadius: 4 }
+                ]
+            },
+            options: {
+                indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                scales: { x: { beginAtZero: true, ticks: { callback: v => '₱' + v.toLocaleString() } } }
+            }
+        });
+    }
+
+    // ---------- Chart: Tax Filed vs Pending ----------
+    function renderTaxChart(taxRecords) {
+        const filed = taxRecords.filter(r => r.status === 'filed').reduce((s, r) => s + r.taxAmount, 0);
+        const pending = taxRecords.filter(r => r.status === 'pending').reduce((s, r) => s + r.taxAmount, 0);
+        const hasData = (filed + pending) > 0;
+        toggleEmpty('taxChartWrap', 'taxChart', hasData);
+        if (!hasData) { if (taxChart) { taxChart.destroy(); taxChart = null; } return; }
+
+        const c = chartColors();
+        const ctx = document.getElementById('taxChart').getContext('2d');
+        if (taxChart) taxChart.destroy();
+        taxChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Filed', 'Pending'],
+                datasets: [{ data: [filed, pending], backgroundColor: [c.green, c.orange] }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+            }
+        });
+    }
+
+    // ---------- Income Statement table ----------
+    function renderIncomeStatement(ledger) {
+        incomeStatementBody.innerHTML = '';
+        if (ledger.length === 0) {
+            incomeStatementBody.innerHTML = '<tr class="empty-row"><td colspan="6">No ledger entries for this period.</td></tr>';
+            return;
+        }
+        const byAccount = {};
+        ledger.forEach(tx => {
+            if (!byAccount[tx.account]) byAccount[tx.account] = { debit: 0, credit: 0 };
+            byAccount[tx.account].debit += tx.debit;
+            byAccount[tx.account].credit += tx.credit;
+        });
+        Object.keys(byAccount).sort().forEach(acct => {
+            const row = byAccount[acct];
+            const net = row.credit - row.debit;
+            let typeLabel = '<span class="mini-badge" style="background:#e3f2fd; color:#0d47a1;">Asset</span>';
+            if (acct === '4000') typeLabel = '<span class="mini-badge" style="background:#e8f5e9; color:#1b5e20;">Revenue</span>';
+            if (acct === '5000') typeLabel = '<span class="mini-badge" style="background:#ffebee; color:#b71c1c;">Expense</span>';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="font-weight:600; color:#555;">${acct}</td>
+                <td>${ACCOUNT_LABELS[acct] || 'Unlisted Account'}</td>
+                <td>${typeLabel}</td>
+                <td style="text-align:right; color:#2e7d32; font-weight:600;">${row.debit > 0 ? money(row.debit) : '—'}</td>
+                <td style="text-align:right; color:#c62828; font-weight:600;">${row.credit > 0 ? money(row.credit) : '—'}</td>
+                <td style="text-align:right; font-weight:700; color:${net >= 0 ? '#2e7d32' : '#c62828'};">${money(net)}</td>
+            `;
+            incomeStatementBody.appendChild(tr);
+        });
+    }
+
+    // ---------- Budget Performance table ----------
+    function renderBudgetPerf(budgets) {
+        budgetPerfBody.innerHTML = '';
+        if (budgets.length === 0) {
+            budgetPerfBody.innerHTML = '<tr class="empty-row"><td colspan="6">No budget categories yet.</td></tr>';
+            return;
+        }
+        budgets.forEach(b => {
+            const pct = b.allocated > 0 ? (b.spent / b.allocated) * 100 : 0;
+            const clamped = Math.min(100, pct);
+            let barColor = '#2e7d32';
+            let badge = '<span class="mini-badge" style="background:#e8f5e9; color:#1b5e20;">On Track</span>';
+            if (pct > 100) {
+                barColor = '#c62828';
+                badge = '<span class="mini-badge" style="background:#ffebee; color:#c62828;">Over Budget</span>';
+            } else if (pct >= 90) {
+                barColor = '#F2994A';
+                badge = '<span class="mini-badge" style="background:#fff3e0; color:#e65100;">Near Limit</span>';
+            }
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${b.name}</td>
+                <td style="text-align:right;">${money(b.allocated)}</td>
+                <td style="text-align:right;">${money(b.spent)}</td>
+                <td style="text-align:right;">${money(b.allocated - b.spent)}</td>
+                <td style="min-width:130px;">
+                    <div style="background:#f0e5e5; border-radius:6px; height:8px; overflow:hidden;">
+                        <div style="height:100%; width:${clamped}%; background:${barColor}; border-radius:6px;"></div>
+                    </div>
+                </td>
+                <td>${badge}</td>
+            `;
+            budgetPerfBody.appendChild(tr);
+        });
+    }
+
+    // ---------- Consolidated Recent Activity ----------
+    function renderActivity(data) {
+        const items = [];
+
+        data.ledger.forEach((tx, i) => items.push({
+            date: tx.date, dateObj: parseLabelDate(tx.date), order: i, module: 'Ledger', color: '#2F80ED',
+            desc: tx.desc, amount: tx.debit > 0 ? money(tx.debit) + ' (Dr)' : (tx.credit > 0 ? money(tx.credit) + ' (Cr)' : '—')
+        }));
+        data.cash.forEach((t, i) => items.push({
+            date: t.date, dateObj: parseLabelDate(t.date), order: i, module: 'Cash', color: '#27AE60',
+            desc: t.description, amount: (t.type === 'in' ? '+' : '-') + money(t.amount)
+        }));
+        data.budgetActivity.forEach((a, i) => items.push({
+            date: a.date, dateObj: parseLabelDate(a.date), order: i, module: 'Budget', color: '#F2994A',
+            desc: a.description + ' — ' + a.category, amount: a.amount
+        }));
+        data.taxRecords.forEach((r, i) => items.push({
+            date: r.date, dateObj: parseLabelDate(r.date), order: i, module: 'Tax', color: '#EB5757',
+            desc: 'Tax record ' + r.txnId + (r.status === 'filed' ? ' (filed)' : ' (pending)'), amount: money(r.taxAmount)
+        }));
+
+        items.sort((a, b) => {
+            const ad = a.dateObj ? a.dateObj.getTime() : 0;
+            const bd = b.dateObj ? b.dateObj.getTime() : 0;
+            if (bd !== ad) return bd - ad;
+            return b.order - a.order;
+        });
+
+        activityBody.innerHTML = '';
+        if (items.length === 0) {
+            activityBody.innerHTML = '<tr class="empty-row"><td colspan="4">No activity recorded yet.</td></tr>';
+            return;
+        }
+        items.slice(0, 15).forEach(it => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${it.date}</td>
+                <td><span class="module-tag" style="background:${it.color}22; color:${it.color};">${it.module}</span></td>
+                <td>${it.desc}</td>
+                <td style="text-align:right; font-weight:600;">${it.amount}</td>
+            `;
+            activityBody.appendChild(tr);
+        });
+    }
+
+    // ---------- Export CSV ----------
+    exportBtn.addEventListener('click', () => {
+        const data = loadData();
+        const range = getPeriodRange(periodSelect.value);
+        const filteredLedger = data.ledger.filter(tx => inRange(tx.date, range));
+        const filteredCash = data.cash.filter(t => inRange(t.date, range));
+        const filteredTax = data.taxRecords.filter(r => inRange(r.date, range));
+
+        const revenue = filteredLedger.filter(tx => tx.account === '4000').reduce((s, tx) => s + (tx.credit - tx.debit), 0);
+        const expenses = filteredLedger.filter(tx => tx.account === '5000').reduce((s, tx) => s + (tx.debit - tx.credit), 0);
+        const netIncome = revenue - expenses;
+
+        const cashIn = filteredCash.filter(t => t.type === 'in').reduce((s, t) => s + t.amount, 0);
+        const cashOut = filteredCash.filter(t => t.type === 'out').reduce((s, t) => s + t.amount, 0);
+
+        const totalAllocated = data.budgets.reduce((s, b) => s + b.allocated, 0);
+        const totalSpent = data.budgets.reduce((s, b) => s + b.spent, 0);
+
+        const taxCollected = filteredTax.reduce((s, r) => s + r.taxAmount, 0);
+        const taxPending = filteredTax.filter(r => r.status === 'pending').reduce((s, r) => s + r.taxAmount, 0);
+
+        let csv = 'RAM-YUM Store - Financial Report\n';
+        csv += 'Period: ' + periodSelect.options[periodSelect.selectedIndex].text + '\n';
+        csv += 'Generated: ' + new Date().toLocaleString('en-US') + '\n\n';
+
+        csv += 'Income Statement\n';
+        csv += 'Metric,Amount\n';
+        csv += 'Total Revenue,' + revenue.toFixed(2) + '\n';
+        csv += 'Total Expenses,' + expenses.toFixed(2) + '\n';
+        csv += 'Net Income,' + netIncome.toFixed(2) + '\n\n';
+
+        csv += 'Cash Flow\n';
+        csv += 'Metric,Amount\n';
+        csv += 'Cash In,' + cashIn.toFixed(2) + '\n';
+        csv += 'Cash Out,' + cashOut.toFixed(2) + '\n';
+        csv += 'Net Cash Flow,' + (cashIn - cashOut).toFixed(2) + '\n\n';
+
+        csv += 'Budget Summary (current snapshot)\n';
+        csv += 'Category,Allocated,Spent,Remaining\n';
+        data.budgets.forEach(b => {
+            csv += [b.name, b.allocated.toFixed(2), b.spent.toFixed(2), (b.allocated - b.spent).toFixed(2)].join(',') + '\n';
+        });
+        csv += 'Total,' + totalAllocated.toFixed(2) + ',' + totalSpent.toFixed(2) + ',' + (totalAllocated - totalSpent).toFixed(2) + '\n\n';
+
+        csv += 'Tax Summary\n';
+        csv += 'Metric,Amount\n';
+        csv += 'Total Tax Collected,' + taxCollected.toFixed(2) + '\n';
+        csv += 'Tax Pending Filing,' + taxPending.toFixed(2) + '\n';
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ramyum-financial-report.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
+
+    printBtn.addEventListener('click', () => window.print());
+    refreshBtn.addEventListener('click', renderAll);
+    periodSelect.addEventListener('change', renderAll);
+
+    RamyumRoles.mountUserBadge();
+
+    // This should remain as your very last line
+    renderAll();
+    </script>
+ <script src="settings.js"></script>
+</body>
+</html>

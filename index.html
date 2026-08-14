@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FMS</title>
+    <!-- Google Fonts: Glory (400, 500, 600, 800) and Roboto (600) -->
+    <link href="https://fonts.googleapis.com/css2?family=Glory:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="roles.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" placeholder="Search...">
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+            <button class="icon-btn" style="cursor: pointer;"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="image/logo.png" alt="Ram-Yum Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>RAM-YUM</h1>
+                    <p>KOREAN & JAPANESE STORE</p>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <div class="menu-section-title">TRANSACTION CORE</div>
+                <a href="general-ledger.html" class="nav-item"><i class="fa-solid fa-book"></i> General Ledger</a>
+                <a href="accounts-payable.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Accounts Payable (AP)</a>
+                <a href="accounts-receivable.html" class="nav-item"><i class="fa-solid fa-receipt"></i> Accounts Receivable (AR)</a>
+                <a href="disbursement-management.html" class="nav-item"><i class="fa-solid fa-money-bill-transfer"></i> Disbursement Management</a>
+                <a href="collection-management.html" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Collection Management</a>
+                <a href="budget-management.html" class="nav-item"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+                <a href="cash-management.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Cash Management</a>
+                <a href="financial-reporting.html" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Financial Reporting</a>
+                <a href="tax-management.html" class="nav-item"><i class="fa-solid fa-percent"></i> Tax Management</a>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">Admin</span>
+                    <span class="user-email">Admin@gmail.com</span>
+                </div>
+                <i class="fa-solid fa-ellipsis-vertical user-more"></i>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            <div class="welcome-section">
+                <h2>Welcome, Admin!</h2>
+                <p>Here is today's financial overview</p>
+            </div>
+
+            <section class="stat-cards">
+                <a href="general-ledger.html" class="card card-link">
+                    <h3 class="card-num total-tx">0</h3>
+                    <p class="card-label">Total Transaction</p>
+                </a>
+                <a href="accounts-payable.html" class="card card-link">
+                    <h3 class="card-num review-tx">0</h3>
+                    <p class="card-label">Pending Approvals</p>
+                </a>
+                <a href="accounts-receivable.html" class="card card-link">
+                    <h3 class="card-num invoice-tx">0</h3>
+                    <p class="card-label">Unpaid Invoices</p>
+                </a>
+                <a href="collection-management.html" class="card card-link">
+                    <h3 class="card-num settled-tx">0</h3>
+                    <p class="card-label">Settled Today</p>
+                </a>
+            </section>
+
+            <!-- Trends Chart — full width -->
+            <div style="background: white; border: 1px solid #E0E0E0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+                <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 12px;">Financial Trends</h3>
+                <canvas id="trendsChart" height="55"></canvas>
+            </div>
+
+            <!-- Bar + Pie side by side -->
+            <div class="dashboard-grid" style="margin-bottom: 20px;">
+                <div class="chart-container">
+                    <h3>Transactions by Module</h3>
+                    <canvas id="barChart" height="110"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Paid vs Unpaid</h3>
+                    <div style="max-width: 220px; margin: 0 auto;">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid" style="margin-top: 0;">
+                <div class="calendar-card" style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-family: 'Glory', sans-serif;">
+                    <!-- Dynamic Header -->
+                    <h4 id="calendarTitle" style="margin-top: 0; margin-bottom: 12px; font-size: 16px; color: #1A1A1A; font-weight: 600;"></h4>
+                    
+                    <!-- Calendar Grid Table -->
+                    <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; color: #555;">
+                        <thead>
+                            <tr style="font-weight: 600; color: #999;">
+                                <th style="padding-bottom: 8px; width: 14.2%;">M</th>
+                                <th style="padding-bottom: 8px; width: 14.2%;">T</th>
+                                <th style="padding-bottom: 8px; width: 14.2%;">W</th>
+                                <th style="padding-bottom: 8px; width: 14.2%;">T</th>
+                                <th style="padding-bottom: 8px; width: 14.2%;">F</th>
+                                <th style="padding-bottom: 8px; width: 14.2%;">S</th>
+                                <th style="padding-bottom: 8px; width: 14.2%;">S</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendarGridBody">
+                            <!-- Generated by the JavaScript logic smoothly below -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Page initialization metric and dynamic calendar script block -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. Get the real, logged-in role (roles.js already redirected to
+            //    login.html in <head> if nobody's authenticated, so this is safe).
+            const currentRole = RamyumRoles.getRole() || 'Guest';
+
+            // Set data attribute immediately so CSS rules kick in before paint
+            document.body.setAttribute('data-user-role', currentRole);
+
+            // Sync welcome text heading banner
+            const welcomeHeading = document.querySelector(".welcome-section h2");
+            if (welcomeHeading) {
+                welcomeHeading.innerText = `Welcome, ${RamyumRoles.getUsername() || currentRole}!`;
+            }
+
+            // Sync sidebar footer (name, role, logout button) and hide any nav
+            // links this role isn't permitted to open (e.g. Cashier only sees
+            // Accounts Payable / Accounts Receivable).
+            RamyumRoles.mountUserBadge();
+
+            // 2. Fetch data arrays out of local storage
+            const ledger = JSON.parse(localStorage.getItem('ledger')) || [];
+            const accountsPayable = JSON.parse(localStorage.getItem('accountsPayable')) || [];
+            const accountsReceivable = JSON.parse(localStorage.getItem('accountsReceivable')) || [];
+            const disbursements = JSON.parse(localStorage.getItem('disbursements')) || [];
+            const collections = JSON.parse(localStorage.getItem('collections')) || [];
+
+            // Compute dynamic balances
+            const totalTransactionsCount = ledger.length + accountsPayable.length + accountsReceivable.length + disbursements.length + collections.length;
+
+            const pendingPayables = accountsPayable.filter(item => item.status && item.status.toLowerCase() === 'pending').length;
+            const pendingReceivables = accountsReceivable.filter(item => item.status && item.status.toLowerCase() === 'pending').length;
+            const totalPendingApprovals = pendingPayables + pendingReceivables;
+
+            const unpaidPayables = accountsPayable.filter(item => item.status && item.status.toLowerCase() === 'unpaid').length;
+            const unpaidReceivables = accountsReceivable.filter(item => item.status && item.status.toLowerCase() === 'unpaid').length;
+            const totalUnpaidInvoices = unpaidPayables + unpaidReceivables;
+
+            // Real-time date formatting (YYYY-MM-DD)
+            const liveDateObj = new Date();
+            const yyyy = liveDateObj.getFullYear();
+            const mm = String(liveDateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(liveDateObj.getDate()).padStart(2, '0');
+            const todayStr = `${yyyy}-${mm}-${dd}`; 
+
+            const settledPayables = accountsPayable.filter(item => item.date === todayStr && item.status && item.status.toLowerCase() === 'paid').length;
+            const settledCollections = collections.filter(item => item.date === todayStr).length;
+            const totalSettledToday = settledPayables + settledCollections;
+
+            // Inject calculated values safely
+            const totalTxEl = document.querySelector(".total-tx");
+            const reviewTxEl = document.querySelector(".review-tx");
+            const invoiceTxEl = document.querySelector(".invoice-tx");
+            const settledTxEl = document.querySelector(".settled-tx");
+
+            if (totalTxEl) totalTxEl.innerText = totalTransactionsCount.toLocaleString();
+            if (reviewTxEl) reviewTxEl.innerText = totalPendingApprovals.toLocaleString();
+            if (invoiceTxEl) invoiceTxEl.innerText = totalUnpaidInvoices.toLocaleString();
+            if (settledTxEl) settledTxEl.innerText = totalSettledToday.toLocaleString();
+
+            // 3. Dynamic Calendar Grid Generation Engine
+            function buildRealTimeCalendar() {
+                const today = new Date();
+                const currentYear = today.getFullYear();
+                const currentMonth = today.getMonth(); 
+                const currentDate = today.getDate(); 
+
+                const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                
+                const calendarTitle = document.getElementById("calendarTitle");
+                if (calendarTitle) {
+                    calendarTitle.innerText = `${monthNames[currentMonth]} ${currentYear}`;
+                }
+
+                let firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+                firstDayIndex = firstDayIndex === 0 ? 6 : firstDayIndex - 1; 
+
+                const totalDaysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+                const totalDaysInPrevMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+                const gridBody = document.getElementById("calendarGridBody");
+                if (!gridBody) return;
+                gridBody.innerHTML = ""; 
+
+                let dateCounter = 1;
+                let nextMonthCounter = 1;
+                
+                for (let r = 0; r < 6; r++) {
+                    const tr = document.createElement("tr");
+                    let rowHasDays = false;
+
+                    for (let d = 0; d < 7; d++) {
+                        const td = document.createElement("td");
+                        td.style.padding = "8px 0";
+                        td.style.fontWeight = "500";
+                        td.style.position = "relative";
+
+                        const cellIndex = r * 7 + d;
+
+                        if (cellIndex < firstDayIndex) {
+                            td.innerText = totalDaysInPrevMonth - (firstDayIndex - cellIndex - 1);
+                            td.style.color = "#ccc";
+                        } else if (dateCounter > totalDaysInMonth) {
+                            td.innerText = nextMonthCounter++;
+                            td.style.color = "#ccc";
+                        } else {
+                            rowHasDays = true;
+
+                            if (dateCounter === currentDate) {
+                                td.innerHTML = `<span style="background: #CE1126; color: white; border-radius: 50%; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;">${dateCounter}</span>`;
+                            } else {
+                                td.innerText = dateCounter;
+                            }
+                            dateCounter++;
+                        }
+                        tr.appendChild(td);
+                    }
+                    if (dateCounter > totalDaysInMonth && !rowHasDays) break;
+                    gridBody.appendChild(tr);
+                }
+            }
+
+            buildRealTimeCalendar();
+        });
+    </script>
+
+    <!-- Global shared controllers -->
+    <script src="settings.js"></script>
+
+    <!-- Demo seed data — loads sample records if localStorage is empty -->
+    <script>
+        (function seedDemoData() {
+            if (!localStorage.getItem('demoSeeded')) {
+
+                // General Ledger
+                localStorage.setItem('ledgerEntries', JSON.stringify([
+                    { date: 'Aug 1, 2026', ref: '#GL-0001', desc: 'Opening Cash (Cash at Hand)', account: '1000', debit: 150000, credit: 0 },
+                    { date: 'Aug 2, 2026', ref: '#GL-0002', desc: 'Bulk Inventory Purchase (Food Inventory)', account: '1200', debit: 45000, credit: 0 },
+                    { date: 'Aug 3, 2026', ref: '#GL-0003', desc: 'Sales Revenue — Weekend (Sales Revenue)', account: '4000', debit: 0, credit: 62000 },
+                    { date: 'Aug 5, 2026', ref: '#GL-0004', desc: 'Store Rent Payment (Store Rent Expense)', account: '5000', debit: 28000, credit: 0 },
+                    { date: 'Aug 6, 2026', ref: '#GL-0005', desc: 'Korean Snack Restock (Food Inventory)', account: '1200', debit: 18500, credit: 0 }
+                ]));
+
+                // Accounts Payable
+                localStorage.setItem('ramYumPayables', JSON.stringify([
+                    { id: 1, vendor: 'Samyang Food Corp',       invoiceNum: 'INV-20260801-0901', dueDate: 'Aug 10, 2026', amount: 32000, status: 'Unpaid' },
+                    { id: 2, vendor: 'Ottogi Philippines',      invoiceNum: 'INV-20260802-1030', dueDate: 'Aug 12, 2026', amount: 18500, status: 'Paid'   },
+                    { id: 3, vendor: 'CJ Foods Distributor',   invoiceNum: 'INV-20260803-1400', dueDate: 'Aug 15, 2026', amount: 24750, status: 'Unpaid' },
+                    { id: 4, vendor: 'Nongshim PH Supplier',   invoiceNum: 'INV-20260805-0830', dueDate: 'Aug 18, 2026', amount: 12000, status: 'Paid'   }
+                ]));
+
+                // Accounts Receivable
+                localStorage.setItem('ramYumReceivables', JSON.stringify([
+                    { id: 1, customer: 'Seoul Mart Pasig',       invoiceNum: 'INV-20260801-1001', dueDate: 'Aug 8, 2026',  amount: 45000, status: 'Paid'   },
+                    { id: 2, customer: 'Hangang Convenience PH', invoiceNum: 'INV-20260803-1130', dueDate: 'Aug 11, 2026', amount: 27500, status: 'Unpaid' },
+                    { id: 3, customer: 'K-Snack Hub Manila',     invoiceNum: 'INV-20260804-0900', dueDate: 'Aug 14, 2026', amount: 33000, status: 'Paid'   },
+                    { id: 4, customer: 'Japan Food Express',     invoiceNum: 'INV-20260806-1500', dueDate: 'Aug 20, 2026', amount: 19800, status: 'Unpaid' }
+                ]));
+
+                // Disbursements
+                localStorage.setItem('disbursements', JSON.stringify([
+                    { id: 1, description: 'Staff Salaries — August',  amount: 55000, date: '2026-08-01', category: 'Payroll'    },
+                    { id: 2, description: 'Electricity Bill',          amount: 8200,  date: '2026-08-03', category: 'Utilities'  },
+                    { id: 3, description: 'Water & Internet',          amount: 3500,  date: '2026-08-04', category: 'Utilities'  },
+                    { id: 4, description: 'Delivery Service Fees',     amount: 6800,  date: '2026-08-05', category: 'Logistics'  }
+                ]));
+
+                // Collections
+                localStorage.setItem('collections', JSON.stringify([
+                    { id: 1, source: 'Walk-in Sales — Week 1',   amount: 38500, date: '2026-08-02', type: 'Cash'   },
+                    { id: 2, source: 'Online Order Collections',  amount: 22000, date: '2026-08-04', type: 'GCash'  },
+                    { id: 3, source: 'Walk-in Sales — Week 2',   amount: 41200, date: '2026-08-08', type: 'Cash'   },
+                    { id: 4, source: 'Corporate Bulk Order',      amount: 67000, date: '2026-08-09', type: 'Bank Transfer' }
+                ]));
+
+                localStorage.setItem('demoSeeded', '1');
+            }
+        })();
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const ledger        = JSON.parse(localStorage.getItem('ledgerEntries'))     || [];
+            const payable       = JSON.parse(localStorage.getItem('ramYumPayables'))    || [];
+            const receivable    = JSON.parse(localStorage.getItem('ramYumReceivables')) || [];
+            const disbursements = JSON.parse(localStorage.getItem('disbursements'))     || [];
+            const collections   = JSON.parse(localStorage.getItem('collections'))       || [];
+
+            const sum = (arr, key) => arr.reduce((t, r) => t + (parseFloat(r[key]) || 0), 0);
+            const peso = v => '₱' + v.toLocaleString('en-PH', { minimumFractionDigits: 0 });
+
+            // ── 1. FINANCIAL TRENDS (line chart) ──
+            const totalIncome  = sum(receivable.filter(r => r.status === 'Paid'), 'amount') + sum(collections, 'amount');
+            const totalExpense = sum(disbursements, 'amount') + sum(payable.filter(r => r.status === 'Paid'), 'amount');
+            new Chart(document.getElementById('trendsChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [
+                        {
+                            label: 'Income (₱)',
+                            data: [totalIncome*0.15, totalIncome*0.35, totalIncome*0.65, totalIncome],
+                            borderColor: '#2a9d8f', backgroundColor: 'rgba(42,157,143,0.1)',
+                            borderWidth: 2.5, pointRadius: 5, tension: 0.4, fill: true
+                        },
+                        {
+                            label: 'Expenses (₱)',
+                            data: [totalExpense*0.2, totalExpense*0.45, totalExpense*0.7, totalExpense],
+                            borderColor: '#CE1126', backgroundColor: 'rgba(206,17,38,0.08)',
+                            borderWidth: 2.5, pointRadius: 5, tension: 0.4, fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top', labels: { color: '#333', font: { size: 13 }, padding: 16 } },
+                        tooltip: { callbacks: { label: ctx => ' ' + peso(ctx.parsed.y) } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#555', font: { size: 13 } } },
+                        y: { grid: { color: '#f0f0f0' }, beginAtZero: true,
+                             ticks: { color: '#555', font: { size: 12 }, callback: v => v >= 1000 ? '₱'+(v/1000).toFixed(0)+'k' : '₱'+v } }
+                    }
+                }
+            });
+
+            // ── 2. BAR CHART (total amount per module) ──
+            new Chart(document.getElementById('barChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Gen. Ledger', 'Accts Payable', 'Accts Receivable', 'Disbursements', 'Collections'],
+                    datasets: [{
+                        label: 'Total Amount (₱)',
+                        data: [sum(ledger,'debit'), sum(payable,'amount'), sum(receivable,'amount'), sum(disbursements,'amount'), sum(collections,'amount')],
+                        backgroundColor: ['#CE1126','#e8a020','#2a9d8f','#457b9d','#6a4c93'],
+                        borderRadius: 6, borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => ' ' + peso(ctx.parsed.y) } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#555', font: { size: 12 } } },
+                        y: { grid: { color: '#f0f0f0' }, beginAtZero: true,
+                             ticks: { color: '#555', font: { size: 12 }, callback: v => v>=1000 ? '₱'+(v/1000).toFixed(0)+'k' : '₱'+v } }
+                    }
+                }
+            });
+
+            // ── 3. PIE CHART (Paid vs Unpaid — AP + AR) ──
+            const paid   = payable.filter(r=>r.status==='Paid').reduce((t,r)=>t+(r.amount||0),0)
+                         + receivable.filter(r=>r.status==='Paid').reduce((t,r)=>t+(r.amount||0),0);
+            const unpaid = payable.filter(r=>r.status!=='Paid').reduce((t,r)=>t+(r.amount||0),0)
+                         + receivable.filter(r=>r.status!=='Paid').reduce((t,r)=>t+(r.amount||0),0);
+            new Chart(document.getElementById('pieChart').getContext('2d'), {
+                type: 'pie',
+                data: {
+                    labels: ['Paid', 'Unpaid'],
+                    datasets: [{ data: [paid||1, unpaid||1], backgroundColor: ['#2a9d8f','#CE1126'], borderWidth: 2, borderColor: '#fff' }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#333', font: { size: 13 }, padding: 16 } },
+                        tooltip: { callbacks: { label: ctx => ' ' + peso(ctx.parsed) } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts Payable - Ram-Yum Financial</title>
+    <!-- Google Fonts: Glory and Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Glory:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="roles.js"></script>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" placeholder="Search ledger entries...">
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+            <button class="icon-btn" style="cursor: pointer;"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="image/logo.png" alt="Ram-Yum Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>RAM-YUM</h1>
+                    <p>KOREAN & JAPANESE STORE</p>
+                </div>
+            </div>
+
+            <!-- Navigation Sidebar -->
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <div class="menu-section-title">TRANSACTION CORE</div>
+                <a href="general-ledger.html" class="nav-item"><i class="fa-solid fa-book"></i> General Ledger</a>
+                <a href="accounts-payable.html" class="nav-item active"><i class="fa-solid fa-file-invoice-dollar"></i> Accounts Payable (AP)</a>
+                <a href="accounts-receivable.html" class="nav-item"><i class="fa-solid fa-receipt"></i> Accounts Receivable (AR)</a>
+                <a href="disbursement-management.html" class="nav-item"><i class="fa-solid fa-money-bill-transfer"></i> Disbursement Management</a>
+                <a href="collection-management.html" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Collection Management</a>
+                <a href="budget-management.html" class="nav-item"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+                <a href="cash-management.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Cash Management</a>
+                <a href="financial-reporting.html" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Financial Reporting</a>
+                <a href="tax-management.html" class="nav-item"><i class="fa-solid fa-percent"></i> Tax Management</a>
+            </nav>
+
+            <div class="sidebar-user">
+    <div class="user-avatar">
+        <i class="fa-solid fa-circle-user"></i>
+    </div>
+    <div class="user-info">
+        <span class="user-name">Loading...</span>
+        <!-- Added the class "user-email" here to easily change it via JavaScript -->
+        <span class="user-email">loading@gmail.com</span> 
+    </div>
+    <i class="fa-solid fa-ellipsis-vertical user-more"></i>
+</div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA FOR ACCOUNTS PAYABLE -->
+        <main class="content-area">
+            
+            <div class="welcome-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <h2>Accounts Payable (AP)</h2>
+                    <p>Track bills, vendor invoices, and outgoing payments for Ram-Yum Store</p>
+                </div>
+                <button class="action-restricted-btn" id="openApModalBtn" style="background-color: #CE1126; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Record Vendor Bill
+                </button>
+            </div>
+
+            <!-- AP Summary Cards -->
+            <section class="stat-cards" style="margin-bottom: 24px;">
+                <div class="card">
+                    <h3 id="totalApBalance" class="card-num" style="color: #c62828;">₱0.00</h3>
+                    <p class="card-label">Total Outstanding Payables</p>
+                </div>
+                <div class="card">
+                    <h3 id="billsPaidThisMonth" class="card-num" style="color: #2e7d32;">₱0.00</h3>
+                    <p class="card-label">Bills Paid (Mtd)</p>
+                </div>
+                <div class="card">
+                    <h3 id="pendingInvoicesCount" class="card-num" style="color: #ff9800;">0</h3>
+                    <p class="card-label">Pending Invoices</p>
+                </div>
+            </section>
+
+            <!-- AP Ledger Table -->
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #eee; color: #555; font-weight: 600;">
+                            <th style="padding: 14px 16px;">Due Date</th>
+                            <th style="padding: 14px 16px;">Invoice #</th>
+                            <th style="padding: 14px 16px;">Vendor / Supplier</th>
+                            <th style="padding: 14px 16px;">Status</th>
+                            <th style="padding: 14px 16px; text-align: right;">Bill Amount (Credit)</th>
+                            <th style="padding: 14px 16px; text-align: right;">Amount Paid (Debit)</th>
+                            <th style="padding: 14px 16px; text-align: right;">Open Balance</th>
+                            <th style="padding: 14px 16px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="apTableBody" style="color: #333;">
+                        <!-- JavaScript will populate items here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div> <!-- Close main-container (Fixed layout bug) -->
+
+    <!-- ==================== NEW AP INVOICE MODAL ==================== -->
+    <div id="apModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 500px; border-radius: 8px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Glory', sans-serif;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h3 style="font-size: 20px; color: #1A1A1A;"><i class="fa-solid fa-file-invoice-dollar" style="color: #CE1126; margin-right: 8px;"></i>Record Vendor Bill</h3>
+                <button id="closeApModalBtn" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+
+            <form id="apForm">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Vendor Name</label>
+                    <input type="text" id="vendorInput" placeholder="e.g., Samyang Food Corp" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Invoice Number</label>
+                        <input type="text" id="invoiceInput" placeholder="INV-2026-88" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Due Date</label>
+                        <input type="date" id="dueDateInput" value="2026-07-25" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Bill Amount (₱)</label>
+                        <input type="number" step="0.01" id="apAmountInput" placeholder="0.00" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Status</label>
+                        <select id="statusSelect" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" id="cancelApModalBtn" style="padding: 10px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; color: #666;">Cancel</button>
+                    <button type="submit" style="padding: 10px 20px; border: none; background: #CE1126; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Save Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CONTROLLER JAVASCRIPT ==================== -->
+    <script>
+    const apModal = document.getElementById('apModal');
+    const openApBtn = document.getElementById('openApModalBtn');
+    const closeApBtn = document.getElementById('closeApModalBtn');
+    const cancelApBtn = document.getElementById('cancelApModalBtn');
+    const apForm = document.getElementById('apForm');
+    const apTableBody = document.getElementById('apTableBody');
+
+    // Summary Card Elements
+    const totalApBalanceCard = document.getElementById('totalApBalance');
+    const billsPaidCard = document.getElementById('billsPaidThisMonth');
+    const pendingCountCard = document.getElementById('pendingInvoicesCount');
+
+    // Load arrays from LocalStorage
+    let apInvoices = JSON.parse(localStorage.getItem('ramYumPayables')) || [];
+    let nextApId = 1;
+    apInvoices.forEach(inv => { if (!inv.id) inv.id = nextApId; nextApId++; });
+    if (apInvoices.length) nextApId = Math.max(...apInvoices.map(inv => inv.id)) + 1;
+
+    // HELPER FUNCTION: Automatically syncs a payment event to the General Ledger array
+    function syncToGeneralLedger(invoice) {
+        let ledgerEntries = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+        
+        // Check if this invoice has already been sent over to avoid duplication
+        const alreadyExists = ledgerEntries.some(entry => entry.ref === `#${invoice.invoiceNum}`);
+        if (alreadyExists) return;
+
+        // Build the precise property map expected by general-ledger.html
+        const ledgerPaymentEntry = {
+            date: invoice.dueDate,
+            ref: `#${invoice.invoiceNum}`,      // Matched to ${tx.ref}
+            desc: `Supplier Pay: ${invoice.vendor}`, // Matched to ${tx.desc}
+            account: "5000", 
+            type: "Expense",
+            debit: invoice.amount, 
+            credit: 0
+        };
+
+        ledgerEntries.push(ledgerPaymentEntry);
+        localStorage.setItem('ledgerEntries', JSON.stringify(ledgerEntries));
+    }
+
+    function renderApTable() {
+        apTableBody.innerHTML = '';
+        
+        let totalOutstanding = 0.00;
+        let totalPaid = 0.00;
+        let pendingInvoicesCount = 0;
+
+        if (apInvoices.length === 0) {
+            apTableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic;">
+                        No operational accounts payable balances found.
+                    </td>
+                </tr>`;
+            updateSummaryCards(0, 0, 0);
+            return;
+        }
+
+        apInvoices.forEach((invoice, index) => {
+            let creditAmt = invoice.amount;
+            let debitAmt = invoice.status === 'Paid' ? invoice.amount : 0;
+            let openBalance = creditAmt - debitAmt;
+
+            totalOutstanding += openBalance;
+            if (invoice.status === 'Paid') {
+                totalPaid += invoice.amount;
+                syncToGeneralLedger(invoice); // Run the cross-page sync if paid
+            }
+            if (invoice.status === 'Unpaid') pendingInvoicesCount++;
+
+            let statusBadge = invoice.status === 'Paid' 
+                ? '<span style="background: #e8f5e9; color: #1b5e20; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight:600; cursor:pointer;" onclick="toggleStatus('+index+')">Paid</span>'
+                : '<span style="background: #fff3e0; color: #e65100; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight:600; cursor:pointer;" onclick="toggleStatus('+index+')">Unpaid</span>';
+
+            const row = document.createElement('tr');
+            row.style.borderBottom = "1px solid #eee";
+            row.innerHTML = `
+                <td style="padding: 14px 16px;">${invoice.dueDate}</td>
+                <td style="padding: 14px 16px; font-weight: 600; color: #555;">${invoice.invoiceNum}</td>
+                <td style="padding: 14px 16px;">${invoice.vendor}</td>
+                <td style="padding: 14px 16px;">${statusBadge}</td>
+                <td style="padding: 14px 16px; text-align: right; font-weight: 600;">₱${creditAmt.toFixed(2)}</td>
+                <td style="padding: 14px 16px; text-align: right; color: #2e7d32; font-weight: 600;">${debitAmt > 0 ? '₱' + debitAmt.toFixed(2) : '—'}</td>
+                <td style="padding: 14px 16px; text-align: right; color: #c62828; font-weight: 600;">₱${openBalance.toFixed(2)}</td>
+                <td style="padding: 14px 16px;">${RamyumRoles.deleteButtonHtml('data-id="' + invoice.id + '"', 'delete-ap-btn')}</td>
+            `;
+            apTableBody.appendChild(row);
+        });
+
+        updateSummaryCards(totalOutstanding, totalPaid, pendingInvoicesCount);
+
+        document.querySelectorAll('.delete-ap-btn').forEach(btn => {
+            btn.addEventListener('click', () => deleteApInvoice(parseInt(btn.getAttribute('data-id'), 10)));
+        });
+    }
+
+    function deleteApInvoice(id) {
+        if (!RamyumRoles.canDelete()) {
+            RamyumRoles.blockedAlert();
+            return;
+        }
+        const invoice = apInvoices.find(inv => inv.id === id);
+        if (!invoice) return;
+        if (!confirm('Delete vendor bill ' + invoice.invoiceNum + ' (' + invoice.vendor + ')? This cannot be undone.')) return;
+
+        apInvoices = apInvoices.filter(inv => inv.id !== id);
+        localStorage.setItem('ramYumPayables', JSON.stringify(apInvoices));
+
+        // Remove any matching General Ledger entry this bill had synced over
+        let ledgerEntries = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+        ledgerEntries = ledgerEntries.filter(entry => entry.ref !== `#${invoice.invoiceNum}`);
+        localStorage.setItem('ledgerEntries', JSON.stringify(ledgerEntries));
+
+        renderApTable();
+    }
+
+    function updateSummaryCards(outstanding, paid, pendingCount) {
+        totalApBalanceCard.textContent = `₱${outstanding.toFixed(2)}`;
+        billsPaidCard.textContent = `₱${paid.toFixed(2)}`;
+        pendingCountCard.textContent = pendingCount;
+    }
+
+    window.toggleStatus = function(index) {
+        apInvoices[index].status = apInvoices[index].status === 'Paid' ? 'Unpaid' : 'Paid';
+        
+        // If switched back to unpaid, remove its entry from the general ledger
+        if (apInvoices[index].status === 'Unpaid') {
+            let ledgerEntries = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+            ledgerEntries = ledgerEntries.filter(entry => entry.refId !== `#${apInvoices[index].invoiceNum}`);
+            localStorage.setItem('ledgerEntries', JSON.stringify(ledgerEntries));
+        }
+
+        localStorage.setItem('ramYumPayables', JSON.stringify(apInvoices));
+        renderApTable();
+    }
+
+    openApBtn.addEventListener('click', () => {
+        apModal.style.display = 'flex';
+
+        // Generate the unique Date-Time Timestamp
+        const now = new Date();
+        const timestamp = now.getFullYear() + 
+                          String(now.getMonth() + 1).padStart(2, '0') + 
+                          String(now.getDate()).padStart(2, '0') + "-" +
+                          String(now.getHours()).padStart(2, '0') + 
+                          String(now.getMinutes()).padStart(2, '0');
+
+        const generatedInvoiceNum = `INV-${timestamp}`;
+
+        // Automatically set it inside the input field
+        document.getElementById('invoiceInput').value = generatedInvoiceNum;
+    });
+    closeApBtn.addEventListener('click', () => apModal.style.display = 'none');
+    cancelApBtn.addEventListener('click', () => apModal.style.display = 'none');
+
+    apForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const rawDate = document.getElementById('dueDateInput').value;
+        let formattedDate = rawDate;
+        if(rawDate) {
+            const dateObj = new Date(rawDate);
+            formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        const newBill = {
+            id: nextApId++,
+            vendor: document.getElementById('vendorInput').value,
+            invoiceNum: document.getElementById('invoiceInput').value,
+            dueDate: formattedDate,
+            amount: parseFloat(document.getElementById('apAmountInput').value) || 0,
+            status: document.getElementById('statusSelect').value
+        };
+
+        apInvoices.push(newBill);
+        localStorage.setItem('ramYumPayables', JSON.stringify(apInvoices));
+        
+        renderApTable();
+        apForm.reset();
+        document.getElementById('dueDateInput').value = "2026-07-25";
+        apModal.style.display = 'none';
+    });
+
+    RamyumRoles.mountUserBadge();
+    renderApTable();
+    </script>
+    <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts Receivable - Ram-Yum Financial</title>
+    <!-- Google Fonts: Glory and Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Glory:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="roles.js"></script>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" placeholder="Search receivable entries...">
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+            <button class="icon-btn" style="cursor: pointer;"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- ==================== SIDEBAR START ==================== -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="image/logo.png" alt="Ram-Yum Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>RAM-YUM</h1>
+                    <p>KOREAN & JAPANESE STORE</p>
+                </div>
+            </div>
+
+            <!-- Navigation Sidebar -->
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <div class="menu-section-title">TRANSACTION CORE</div>
+                <a href="general-ledger.html" class="nav-item"><i class="fa-solid fa-book"></i> General Ledger</a>
+                <a href="accounts-payable.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Accounts Payable (AP)</a>
+                <a href="accounts-receivable.html" class="nav-item"><i class="fa-solid fa-receipt"></i> Accounts Receivable (AR)</a>
+                <a href="disbursement-management.html" class="nav-item"><i class="fa-solid fa-money-bill-transfer"></i> Disbursement Management</a>
+                <a href="collection-management.html" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Collection Management</a>
+                <a href="budget-management.html" class="nav-item"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+                <a href="cash-management.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Cash Management</a>
+                <a href="financial-reporting.html" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Financial Reporting</a>
+                <a href="tax-management.html" class="nav-item active"><i class="fa-solid fa-percent"></i> Tax Management</a>
+            </nav>
+
+            <div class="sidebar-user">
+    <div class="user-avatar">
+        <i class="fa-solid fa-circle-user"></i>
+    </div>
+    <div class="user-info">
+        <span class="user-name">Loading...</span>
+        <!-- Added the class "user-email" here to easily change it via JavaScript -->
+        <span class="user-email">loading@gmail.com</span> 
+    </div>
+    <i class="fa-solid fa-ellipsis-vertical user-more"></i>
+</div>
+        </aside>
+<!-- ==================== MAIN CONTENT AREA ==================== -->
+ <main class="content-area">
+
+            <!-- Page Heading & Controls -->
+            <div class="welcome-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <h2>Tax Management</h2>
+                    <p>Track collected tax, pending filings, and filing history for Ram-Yum Store</p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="reportBtn" style="background: white; color: #CE1126; border: 1px solid #ddd; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                        <i class="fa-solid fa-file-export"></i> Generate Report
+                    </button>
+                    <button id="openModalBtn" style="background-color: #CE1126; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                        <i class="fa-solid fa-plus"></i> Add Tax Record
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tax Summary Cards -->
+            <section class="stat-cards" style="margin-bottom: 24px;">
+                <div class="card">
+                    <h3 id="collectedCard" class="card-num" style="color: #1A1A1A;">₱0.00</h3>
+                    <p class="card-label">Total Tax Collected (MTD)</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-num" style="color: #2F80ED;">12%</h3>
+                    <p class="card-label">Standard Tax Rate</p>
+                </div>
+                <div class="card">
+                    <h3 id="pendingCard" class="card-num" style="color: #F2994A;">₱0.00</h3>
+                    <p class="card-label" id="pendingCountLabel">0 records pending</p>
+                </div>
+                <div class="card">
+                    <h3 id="nextDueCard" class="card-num" style="color: #2e7d32;">—</h3>
+                    <p class="card-label">Next Filing Due</p>
+                </div>
+            </section>
+
+            <!-- Tax Records Table -->
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 24px;">
+                <div style="padding: 16px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: #1A1A1A;">Tax Records</span>
+                    <button id="fileBtn" style="padding: 7px 14px; font-size: 12px; font-weight: 600; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; color: #CE1126;">File Pending Records</button>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #eee; color: #555; font-weight: 600;">
+                            <th style="padding: 14px 16px;">Transaction ID</th>
+                            <th style="padding: 14px 16px;">Date</th>
+                            <th style="padding: 14px 16px; text-align: right;">Taxable Amount</th>
+                            <th style="padding: 14px 16px;">Tax Rate</th>
+                            <th style="padding: 14px 16px; text-align: right;">Tax Amount</th>
+                            <th style="padding: 14px 16px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taxTableBody" style="color: #333;">
+                        <tr id="taxEmptyRow">
+                            <td colspan="6" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-folder-open" style="font-size: 28px; color: #ccc;"></i>
+                                    <span>No tax records yet. Click "Add Tax Record" to begin.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Filing History Table -->
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
+                <div style="padding: 16px 20px; border-bottom: 1px solid #eee; font-weight: 600; color: #1A1A1A;">Filing History</div>
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #eee; color: #555; font-weight: 600;">
+                            <th style="padding: 14px 16px;">Period</th>
+                            <th style="padding: 14px 16px; text-align: right;">Total Tax Filed</th>
+                            <th style="padding: 14px 16px;">Filed On</th>
+                            <th style="padding: 14px 16px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filingTableBody" style="color: #333;">
+                        <tr id="filingEmptyRow">
+                            <td colspan="4" style="padding: 30px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">No filings yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== ADD TAX RECORD POP-UP BOX ==================== -->
+    <div id="taxModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 380px; border-radius: 8px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Glory', sans-serif;">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h3 style="font-size: 20px; color: #1A1A1A;"><i class="fa-solid fa-percent" style="color: #CE1126; margin-right: 8px;"></i>Add Tax Record</h3>
+                <button id="closeModalBtn" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+
+            <div id="taxModalError" style="display:none; background:#ffebee; color:#c62828; padding:10px 12px; border-radius:6px; font-size:13px; margin-bottom:14px;"></div>
+
+            <form id="taxForm">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Taxable Amount (₱)</label>
+                    <input type="number" id="taxableAmountInput" min="0.01" step="0.01" placeholder="e.g., 5000" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                    <p style="font-size: 12px; color: #999; margin-top: 6px;">Tax is calculated automatically at the standard 12% rate.</p>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #eee; padding-top: 16px;">
+                    <button type="button" id="cancelModalBtn" style="padding: 10px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-weight: 600; color: #666;">Cancel</button>
+                    <button type="submit" style="padding: 10px 20px; border: none; background: #CE1126; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Add Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TAX MANAGEMENT LOGIC ==================== -->
+    <script>
+    const TAX_RATE = 12; // percent — fixed business setting, not transactional data
+
+    const modal = document.getElementById('taxModal');
+    const openBtn = document.getElementById('openModalBtn');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const cancelBtn = document.getElementById('cancelModalBtn');
+    const taxForm = document.getElementById('taxForm');
+    const taxModalError = document.getElementById('taxModalError');
+    const fileBtn = document.getElementById('fileBtn');
+    const reportBtn = document.getElementById('reportBtn');
+
+    const taxTableBody = document.getElementById('taxTableBody');
+    const filingTableBody = document.getElementById('filingTableBody');
+    const collectedCard = document.getElementById('collectedCard');
+    const pendingCard = document.getElementById('pendingCard');
+    const pendingCountLabel = document.getElementById('pendingCountLabel');
+    const nextDueCard = document.getElementById('nextDueCard');
+
+    // Load existing records/filings from browser memory or start empty
+    let taxRecords = JSON.parse(localStorage.getItem('taxRecords')) || [];
+    let filings = JSON.parse(localStorage.getItem('taxFilings')) || [];
+    let nextTxnNum = taxRecords.length ? Math.max(...taxRecords.map(r => parseInt(r.txnId.replace('TX-', ''), 10) || 10431)) + 1 : 10432;
+
+    function syncToGeneralLedger(record) {
+            let ledgerEntries = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+            const alreadyExists = ledgerEntries.some(entry => entry.ref === `#${record.receiptNum}`);
+            if (alreadyExists) return;
+
+            const ledgerCollectionEntry = {
+    date: record.date,
+    ref: `#${record.receiptNum}`,  
+    desc: `...`,                    
+    account: "1010",
+    type: "Asset",
+    debit: record.amount,
+    credit: 0
+};
+
+            ledgerEntries.push(ledgerCollectionEntry);
+            localStorage.setItem('ledgerEntries', JSON.stringify(ledgerEntries));
+            }
+    function money(n) {
+        return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function todayLabel() {
+        return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderCards() {
+        const totalCollected = taxRecords.reduce((s, r) => s + r.taxAmount, 0);
+        const pending = taxRecords.filter(r => r.status === 'pending');
+        const pendingTotal = pending.reduce((s, r) => s + r.taxAmount, 0);
+
+        collectedCard.textContent = money(totalCollected);
+        pendingCard.textContent = money(pendingTotal);
+        pendingCountLabel.textContent = pending.length + (pending.length === 1 ? ' record pending' : ' records pending');
+
+        if (pending.length > 0) {
+            const due = new Date();
+            due.setDate(due.getDate() + 7);
+            nextDueCard.textContent = due.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } else {
+            nextDueCard.textContent = '—';
+        }
+    }
+
+    function renderTaxTable() {
+        taxTableBody.innerHTML = '';
+        if (taxRecords.length === 0) {
+            taxTableBody.innerHTML = `
+                <tr id="taxEmptyRow">
+                    <td colspan="6" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-folder-open" style="font-size: 28px; color: #ccc;"></i>
+                            <span>No tax records yet. Click "Add Tax Record" to begin.</span>
+                        </div>
+                    </td>
+                </tr>`;
+            renderCards();
+            return;
+        }
+        taxRecords.slice().reverse().forEach(r => {
+            const badge = r.status === 'filed'
+                ? '<span style="background:#e8f5e9; color:#1b5e20; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600;">Filed</span>'
+                : '<span style="background:#fff3e0; color:#e65100; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600;">Pending</span>';
+
+            const row = document.createElement('tr');
+            row.style.borderBottom = '1px solid #eee';
+            row.innerHTML = `
+                <td style="padding: 14px 16px; font-weight: 600; color: #555;">${r.txnId}</td>
+                <td style="padding: 14px 16px;">${r.date}</td>
+                <td style="padding: 14px 16px; text-align: right;">${money(r.taxableAmount)}</td>
+                <td style="padding: 14px 16px;">${TAX_RATE}%</td>
+                <td style="padding: 14px 16px; text-align: right; font-weight: 600;">${money(r.taxAmount)}</td>
+                <td style="padding: 14px 16px;">${badge}</td>
+            `;
+            taxTableBody.appendChild(row);
+        });
+        renderCards();
+    }
+
+    function renderFilingTable() {
+        filingTableBody.innerHTML = '';
+        if (filings.length === 0) {
+            filingTableBody.innerHTML = `<tr id="filingEmptyRow"><td colspan="4" style="padding: 30px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">No filings yet.</td></tr>`;
+            return;
+        }
+        filings.slice().reverse().forEach(f => {
+            const row = document.createElement('tr');
+            row.style.borderBottom = '1px solid #eee';
+            row.innerHTML = `
+                <td style="padding: 14px 16px;">${f.period}</td>
+                <td style="padding: 14px 16px; text-align: right; font-weight: 600;">${money(f.total)}</td>
+                <td style="padding: 14px 16px;">${f.filedOn}</td>
+                <td style="padding: 14px 16px;"><span style="background:#e8f5e9; color:#1b5e20; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600;">Filed on time</span></td>
+            `;
+            filingTableBody.appendChild(row);
+        });
+    }
+
+    // ---------- Add Tax Record modal ----------
+    openBtn.addEventListener('click', () => {
+        taxForm.reset();
+        taxModalError.style.display = 'none';
+        modal.style.display = 'flex';
+    });
+    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    cancelBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    taxForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('taxableAmountInput').value);
+
+        if (!amount || amount <= 0) {
+            taxModalError.textContent = 'Please enter a valid taxable amount.';
+            taxModalError.style.display = 'block';
+            return;
+        }
+
+        const taxAmount = Math.round(amount * (TAX_RATE / 100) * 100) / 100;
+        taxRecords.push({
+            txnId: 'TX-' + (nextTxnNum++),
+            date: todayLabel(),
+            taxableAmount: amount,
+            taxAmount: taxAmount,
+            status: 'pending'
+        });
+        localStorage.setItem('taxRecords', JSON.stringify(taxRecords));
+        renderTaxTable();
+
+        taxForm.reset();
+        modal.style.display = 'none';
+    });
+
+    // ---------- File all pending records ----------
+    fileBtn.addEventListener('click', () => {
+        const pending = taxRecords.filter(r => r.status === 'pending');
+        if (pending.length === 0) {
+            alert('There are no pending records to file.');
+            return;
+        }
+        const total = pending.reduce((s, r) => s + r.taxAmount, 0);
+        pending.forEach(r => { r.status = 'filed'; });
+
+        filings.push({
+            period: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+            total: total,
+            filedOn: todayLabel()
+        });
+
+        localStorage.setItem('taxRecords', JSON.stringify(taxRecords));
+        localStorage.setItem('taxFilings', JSON.stringify(filings));
+
+        renderTaxTable();
+        renderFilingTable();
+    });
+
+    // ---------- Generate report (downloadable CSV) ----------
+    reportBtn.addEventListener('click', () => {
+        if (taxRecords.length === 0 && filings.length === 0) {
+            alert('No tax data to report yet. Add a tax record first.');
+            return;
+        }
+        let csv = 'RAM-YUM Store - Tax Report\n';
+        csv += 'Generated: ' + new Date().toLocaleString('en-US') + '\n\n';
+        csv += 'Tax Records\n';
+        csv += 'Transaction ID,Date,Taxable Amount,Tax Rate,Tax Amount,Status\n';
+        taxRecords.forEach(r => {
+            csv += [r.txnId, r.date, r.taxableAmount, TAX_RATE + '%', r.taxAmount, r.status].join(',') + '\n';
+        });
+        csv += '\nFiling History\n';
+        csv += 'Period,Total Filed,Filed On\n';
+        filings.forEach(f => {
+            csv += [f.period, f.total, f.filedOn].join(',') + '\n';
+        });6
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ramyum-tax-report.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
+
+    // This should remain as your very last line
+    RamyumRoles.mountUserBadge();
+    renderTaxTable();
+    renderFilingTable();
+    </script>
+ <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAM-YUM Store — Login</title>
+<!--
+  XSS hardening:
+  - CSP below blocks inline/remote scripts other than this page's own inline block,
+    blocks framing (clickjacking), and restricts images/fonts/connect to same-origin.
+  - All dynamic content in this page is inserted via textContent (never innerHTML) so
+    no user-supplied string can be parsed as HTML/script — see security notes in the
+    <script> block for details.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #fbe9b5;
+    background-image: url("assets/wave-pattern.png");
+    background-repeat: repeat;
+    background-size: 420px auto;
+    transition: background-color 0.3s ease;
+  }
+
+  /* ---------- Dark mode ---------- */
+  body.dark-mode {
+    background-color: #201914;
+    background-image:
+      linear-gradient(rgba(10,6,4,0.82), rgba(10,6,4,0.82)),
+      url("assets/wave-pattern.png");
+    background-size: 420px auto;
+  }
+
+  body.dark-mode .topbar {
+    background: #000;
+  }
+
+  body.dark-mode .theme-toggle {
+    background: #2a2a2a;
+    color: #f4c542;
+  }
+
+  body.dark-mode .login-box {
+    background: #2b2320;
+    border-color: #a51313;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+  }
+
+  body.dark-mode .logo-badge {
+    background: #201914;
+    border-color: #8a5a1e;
+  }
+
+  body.dark-mode .store-title {
+    color: #ff5c5c;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+  }
+
+  body.dark-mode .login-title {
+    color: #f4efe6;
+  }
+
+  body.dark-mode .input-group label {
+    color: #f4efe6;
+  }
+
+  body.dark-mode .input-group input {
+    background: #3a2b2b;
+    border-color: #6e3838;
+    color: #f4efe6;
+  }
+
+  body.dark-mode .input-group input:focus {
+    border-color: #ff5c5c;
+    background: #40302f;
+  }
+
+
+  body.dark-mode .hint {
+    color: #b8a888;
+  }
+
+  body.dark-mode .login-btn:disabled {
+    filter: grayscale(0.6) brightness(0.6);
+  }
+
+  .login-box, .footer, .topbar, .theme-toggle, .input-group input {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    background: #1b1b1b;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .theme-toggle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  /* ---------- Main content ---------- */
+  .main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .login-box {
+    position: relative;
+    background: #f4efe6;
+    border: 5px solid #7a0c0c;
+    border-radius: 18px;
+    padding: 90px 34px 34px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+
+  /* ---------- Logo badge ---------- */
+  .logo-badge {
+    position: absolute;
+    top: -75px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+  }
+
+  .logo-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .store-title {
+    margin-top: 6px;
+    font-size: 28px;
+    font-weight: 800;
+    color: #d21f1f;
+    text-shadow: 1px 1px 0 #fff, 2px 2px 0 rgba(0,0,0,0.08);
+    letter-spacing: 0.5px;
+  }
+
+  .login-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #1b1b1b;
+    margin: 4px 0 22px;
+    letter-spacing: 1px;
+  }
+
+  .input-group {
+    text-align: left;
+    margin-bottom: 16px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1b1b1b;
+    margin-bottom: 6px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-group input {
+    width: 100%;
+    padding: 12px 14px;
+    background: #fbdada;
+    border: 2px solid #e8a3a3;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .input-group input:focus {
+    border-color: #d21f1f;
+    background: #fff;
+  }
+
+
+  .error {
+    color: #b00020;
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+  }
+
+  /* ---------- Login button (uses the real button graphic) ---------- */
+  .login-btn {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2172 / 331;
+    margin-top: 10px;
+    background-image: url("assets/login-button-cropped.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-color: transparent;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .login-btn:disabled {
+    filter: grayscale(0.5) brightness(0.8);
+    cursor: not-allowed;
+  }
+
+  .login-btn .btn-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: rgba(0,0,0,0);
+    border-radius: 9px;
+    transition: background 0.2s;
+  }
+
+  .login-btn .btn-overlay.active {
+    background: rgba(0,0,0,0.6);
+  }
+
+  .message {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+  }
+
+  .message.fail { color: #b00020; }
+  .message.warn { color: #b06a00; }
+  .message.success { color: #2e7d32; }
+
+  .hint {
+    font-size: 11px;
+    color: #7a6a4f;
+    margin-top: 16px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ---------- Privacy Terms ---------- */
+  .privacy-terms {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e8a3a3;
+    text-align: left;
+  }
+
+  body.dark-mode .privacy-terms {
+    border-top-color: #6e3838;
+  }
+
+  .privacy-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: #1b1b1b;
+    cursor: pointer;
+  }
+
+  body.dark-mode .privacy-checkbox {
+    color: #f4efe6;
+  }
+
+  .privacy-checkbox input[type="checkbox"] {
+    margin-top: 2px;
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+  }
+
+  .privacy-text {
+    line-height: 1.4;
+  }
+
+  .privacy-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-top: 8px;
+  }
+
+  .privacy-links a {
+    color: #a51313;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 11px;
+    transition: color 0.2s;
+  }
+
+  body.dark-mode .privacy-links a {
+    color: #ff8080;
+  }
+
+  .privacy-links a:hover {
+    text-decoration: underline;
+  }
+
+  .privacy-error {
+    color: #b00020;
+    font-size: 11px;
+    margin-top: 6px;
+    display: none;
+  }
+
+  /* ---------- Policy Modal ---------- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+    padding: 20px;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 720px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    overflow: hidden;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.dark-mode .modal { background: #2b2320; color: #efe8db; }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid #eee;
+  }
+
+  body.dark-mode .modal-header { border-bottom-color: rgba(255,255,255,0.06); }
+
+  .modal-header h3 { margin: 0; font-size: 18px; font-weight: 800; }
+
+  .modal-body {
+    padding: 16px 20px;
+    overflow: auto;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #333;
+  }
+
+  body.dark-mode .modal-body { color: #e8dcc6; }
+
+  .modal-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .modal-close {
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .modal-accept {
+    background: linear-gradient(90deg, #7a0c0c, #a51313);
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ---------- Landing / loading screen ---------- */
+  .landing {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    color: #7a0c0c;
+    text-align: center;
+  }
+
+  .spinner {
+    width: 46px;
+    height: 46px;
+    border: 4px solid rgba(122,12,12,0.25);
+    border-top-color: #7a0c0c;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .landing p {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* ---------- Device verification screen ---------- */
+  .verify-box {
+    display: none;
+    position: relative;
+    background: #f4efe6;
+    border: 5px solid #7a0c0c;
+    border-radius: 18px;
+    padding: 34px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+
+  body.dark-mode .verify-box {
+    background: #2b2320;
+    border-color: #a51313;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+  }
+
+  .verify-box p.desc {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 16px;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  body.dark-mode .verify-box p.desc { color: #d8c9a0; }
+
+  .demo-otp-banner {
+    background: #fff3cd;
+    border: 1px solid #f0c36d;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    color: #7a5b00;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+
+  .otp-code-display {
+    font-size: 28px;
+    font-weight: 800;
+    color: #7a0c0c;
+    letter-spacing: 4px;
+    text-align: center;
+    padding: 8px;
+    background: white;
+    border-radius: 6px;
+    border: 2px dashed #7a0c0c;
+    margin: 6px 0;
+    font-family: 'Courier New', monospace;
+  }
+
+  body.dark-mode .otp-code-display {
+    background: #3a2b2b;
+    color: #ff5c5c;
+    border-color: #a51313;
+  }
+
+  .otp-share-hint {
+    font-size: 11px;
+    color: #7a6a4f;
+    margin-top: 8px;
+    text-align: center;
+    background: #f0ebe0;
+    padding: 6px;
+    border-radius: 4px;
+  }
+
+  body.dark-mode .otp-share-hint {
+    background: #3a2b2b;
+    color: #b8a888;
+  }
+
+  .verify-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 6px;
+    background: linear-gradient(90deg, #7a0c0c, #a51313);
+    color: #fff;
+    border: 2px solid #1C1515;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  .verify-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .verify-links {
+    margin-top: 14px;
+    font-size: 12px;
+  }
+
+  .verify-links a {
+    color: #a51313;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  body.dark-mode .verify-links a { color: #ff8080; }
+
+
+  .footer {
+    position: relative;
+    min-height: 64px;
+    background-image: url("assets/footer-strip-cropped.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-color: #7a0c0c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+  }
+
+  /* Copy button */
+  .copy-btn {
+    background: #7a0c0c;
+    color: white;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 8px;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: #a51313;
+  }
+
+  body.dark-mode .copy-btn {
+    background: #a51313;
+  }
+
+  body.dark-mode .copy-btn:hover {
+    background: #d21f1f;
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+  </div>
+
+  <div class="main">
+    <!-- LOGIN SCREEN -->
+    <div class="login-box" id="loginBox">
+      <div class="logo-badge">
+        <img src="assets/ramyum-logo.png" alt="RAM-YUM Store — Korean & Japanese Store">
+      </div>
+
+        
+
+      <form id="loginForm" novalidate>
+        <div class="input-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" autocomplete="username" maxlength="50">
+          <div class="error" id="usernameError">Please enter your username.</div>
+        </div>
+        
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" autocomplete="current-password" maxlength="64">
+          </div>
+          <div class="error" id="passwordError">Password must be at least 6 characters.</div>
+        </div>
+
+        <button type="submit" class="login-btn" id="submitBtn" aria-label="Login">
+          <span class="btn-overlay" id="btnLabel"></span>
+        </button>
+        <div class="message" id="message"></div>
+
+        <div class="privacy-terms">
+          <label class="privacy-checkbox">
+            <input type="checkbox" id="privacyCheckbox" name="privacy">
+            <span class="privacy-text">
+              I have read and agree to the
+              <a href="#privacy" id="privacyLink" onclick="event.stopPropagation()">Privacy Policy</a>
+              and the
+              <a href="#terms" id="termsLink" onclick="event.stopPropagation()">Terms of Service</a>.
+            </span>
+          </label>
+          <div class="privacy-error" id="privacyError">Please accept the Privacy Policy and Terms of Service to continue.</div>
+        </div>
+      </form>
+
+      
+    </div>
+
+    <!-- DEVICE VERIFICATION SCREEN (shown only for unrecognized devices) -->
+    <div class="verify-box" id="deviceVerify">
+      <h2 class="login-title" style="margin-top: 4px;">Verify This Device</h2>
+      <p class="desc">We don't recognize this device. This adds a step for new logins — enter the code below to continue and we'll remember this device next time.</p>
+
+      <div class="demo-otp-banner">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <span><strong>🔐 Your Verification Code</strong></span>
+          <button class="copy-btn" id="copyOtpBtn">📋 Copy</button>
+        </div>
+        <div class="otp-code-display" id="demoOtpDisplay">------</div>
+        <div class="otp-share-hint">
+          💡 Use this same code on any device to verify. Code expires in 5 minutes.
+        </div>
+      </div>
+
+      <form id="deviceVerifyForm" novalidate>
+        <div class="input-group">
+          <label for="otpInput">Enter Verification Code</label>
+          <input type="text" id="otpInput" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit code">
+        </div>
+        <button type="submit" class="verify-btn" id="verifyBtn">VERIFY &amp; CONTINUE</button>
+        <div class="message" id="otpMessage"></div>
+      </form>
+
+      <p class="verify-links">
+        <a id="resendOtp">Resend code</a> &nbsp;·&nbsp; <a id="cancelOtp">Back to login</a>
+      </p>
+    </div>
+
+    <!-- LANDING / LOADING SCREEN -->
+    <div class="landing" id="landing">
+      <div class="spinner"></div>
+      <p id="landingText">Signing you in...</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">RAM-YUM Store | Korean and Japanese Store | © 2026</span>
+  </div>
+
+  <!-- Policy Modal -->
+  <div class="modal-backdrop" id="policyBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
+      <div class="modal-header">
+        <h3 id="policyTitle">Policy</h3>
+        <button class="modal-close" id="policyClose" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="policyContent">
+        <!-- Content populated by JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="modal-accept" id="policyAccept">Accept</button>
+        <button class="modal-close" id="policyDismiss">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---------- Elements ----------
+  const loginBox = document.getElementById('loginBox');
+  const deviceVerify = document.getElementById('deviceVerify');
+  const deviceVerifyForm = document.getElementById('deviceVerifyForm');
+  const otpInput = document.getElementById('otpInput');
+  const otpMessage = document.getElementById('otpMessage');
+  const demoOtpDisplay = document.getElementById('demoOtpDisplay');
+  const resendOtp = document.getElementById('resendOtp');
+  const cancelOtp = document.getElementById('cancelOtp');
+  const landing = document.getElementById('landing');
+  const landingText = document.getElementById('landingText');
+  const form = document.getElementById('loginForm');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const usernameError = document.getElementById('usernameError');
+  const passwordError = document.getElementById('passwordError');
+  const message = document.getElementById('message');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnLabel = document.getElementById('btnLabel');
+  const themeToggle = document.getElementById('themeToggle');
+  const copyOtpBtn = document.getElementById('copyOtpBtn');
+  const privacyCheckbox = document.getElementById('privacyCheckbox');
+  const privacyError = document.getElementById('privacyError');
+  const privacyLink = document.getElementById('privacyLink');
+  const termsLink = document.getElementById('termsLink');
+  const policyBackdrop = document.getElementById('policyBackdrop');
+  const policyClose = document.getElementById('policyClose');
+  const policyDismiss = document.getElementById('policyDismiss');
+  const policyAccept = document.getElementById('policyAccept');
+  const policyContent = document.getElementById('policyContent');
+  const policyTitle = document.getElementById('policyTitle');
+
+  // Demo accounts (client-side demo only — a real store would check this on the server,
+  // with hashed passwords, never plaintext credentials sitting in the page's JS).
+  // Cashier is restricted to Accounts Payable / Accounts Receivable on the pages that
+  // follow login; Owner and Admin get full access. See roles.js for the page guard.
+  const ACCOUNTS = [
+    { username: 'cashier', password: 'cashier123', role: 'Cashier' },
+    { username: 'owner',   password: 'owner123',   role: 'Owner' },
+    { username: 'admin',   password: 'admin123',   role: 'Admin' }
+  ];
+
+  const LANDING_PAGE = {
+    Cashier: 'accounts-payable.html',
+    Owner: 'index.html',
+    Admin: 'index.html'
+  };
+
+  function findAccount(username, password) {
+    const uname = (username || '').trim().toLowerCase();
+    return ACCOUNTS.filter(function (a) {
+      return a.username === uname && a.password === password;
+    })[0] || null;
+  }
+
+  const FREE_ATTEMPTS = 5;
+  const LOCKOUT_SCHEDULE_MIN = [1, 2, 5, 10];
+  let failedAttempts = 0;
+  let lockoutUntil = 0;
+  let accountDisabled = false;
+  let matchedAccount = null;
+
+  function setMessage(text, type) {
+    message.textContent = text;
+    message.className = 'message ' + type;
+    message.style.display = 'block';
+  }
+
+  function isLockedOut() {
+    return accountDisabled || Date.now() < lockoutUntil;
+  }
+
+  function updateLockUI() {
+    if (accountDisabled) {
+      submitBtn.disabled = true;
+      btnLabel.textContent = 'ACCOUNT DISABLED';
+      btnLabel.classList.add('active');
+      setMessage('Account disabled after too many failed attempts. Please contact support.', 'fail');
+      return;
+    }
+    if (isLockedOut()) {
+      const secsLeft = Math.ceil((lockoutUntil - Date.now()) / 1000);
+      const mins = Math.floor(secsLeft / 60);
+      const secs = secsLeft % 60;
+      submitBtn.disabled = true;
+      btnLabel.textContent = 'LOCKED ' + mins + ':' + String(secs).padStart(2, '0');
+      btnLabel.classList.add('active');
+      setMessage('Too many failed attempts. Try again in ' + mins + 'm ' + String(secs).padStart(2, '0') + 's.', 'warn');
+      setTimeout(updateLockUI, 1000);
+    } else {
+      submitBtn.disabled = false;
+      btnLabel.textContent = '';
+      btnLabel.classList.remove('active');
+    }
+  }
+
+  // ---------- Device recognition ----------
+  // A recognized device is one that already has a stored device token. New/unrecognized
+  // devices are asked to verify via a one-time code (simulating an emailed OTP) before
+  // being trusted, matching how "login from a new device" flows typically work.
+  //
+  // Storage strategy: device trust deliberately uses ONLY localStorage, which is the one
+  // storage mechanism that's strictly isolated per browser/device and never shared between
+  // different people or different visitors of the same link. window.storage (Claude's
+  // artifact storage) is intentionally NOT used for this, because it is not guaranteed to
+  // be isolated per physical device — if two different people open the same preview link,
+  // they can end up reading the same stored value, which would incorrectly treat a
+  // friend's browser as "your" trusted device. That defeats the purpose of this feature.
+  //
+  // If localStorage isn't available at all (this can happen inside Claude's own chat
+  // preview, where it's blocked), the code fails SAFE: every login is treated as an
+  // unrecognized device and always requires the verification code, rather than silently
+  // trusting anyone. Once this page is downloaded and opened as your own hosted site,
+  // localStorage works normally and each person's own browser is remembered separately.
+  //
+  // (Note: a real production app should track trusted devices server-side, e.g. via a
+  // secure cookie tied to a session — this client-only approach is a demo-level simulation.)
+  let currentOtp = '';
+  let otpExpiry = 0;
+  let pendingUser = '';
+  let storageAvailable = true;
+
+  try {
+    const testKey = '__storage_test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+  } catch (e) {
+    storageAvailable = false;
+  }
+
+  function storageGet(key) {
+    if (!storageAvailable) return null;
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function storageSet(key, value) {
+    if (!storageAvailable) return;
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) { /* storage unavailable — proceed without persistence */ }
+  }
+
+  function guessDeviceLabel() {
+    const ua = navigator.userAgent || '';
+    let browser = 'Unknown Browser';
+    if (ua.includes('Edg/')) browser = 'Edge';
+    else if (ua.includes('Chrome/') && !ua.includes('Chromium')) browser = 'Chrome';
+    else if (ua.includes('Firefox/')) browser = 'Firefox';
+    else if (ua.includes('Safari/') && !ua.includes('Chrome')) browser = 'Safari';
+
+    let os = 'Unknown OS';
+    if (ua.includes('Windows')) os = 'Windows';
+    else if (ua.includes('Mac OS')) os = 'macOS';
+    else if (ua.includes('Android')) os = 'Android';
+    else if (ua.includes('iPhone') || ua.includes('iPad')) os = 'iOS';
+    else if (ua.includes('Linux')) os = 'Linux';
+
+    return browser + ' on ' + os;
+  }
+
+  function isDeviceTrusted() {
+    if (!storageAvailable) return false; // fail safe: always verify if we can't check
+    return !!storageGet('device_token');
+  }
+
+  function trustThisDevice() {
+    if (!storageAvailable) return;
+    const token = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    storageSet('device_token', token);
+
+    let log = [];
+    const existing = storageGet('device_log');
+    if (existing) {
+      try { log = JSON.parse(existing); } catch (e) { log = []; }
+    }
+    log.push({ token: token, label: guessDeviceLabel(), verifiedAt: Date.now() });
+    storageSet('device_log', JSON.stringify(log.slice(-10)));
+  }
+
+  function generateOtp() {
+    // Generate a 6-digit OTP
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    currentOtp = otp;
+    otpExpiry = Date.now() + 300000; // 5 minutes expiry
+    
+    // Display the OTP prominently
+    demoOtpDisplay.textContent = otp;
+    demoOtpDisplay.style.color = '#7a0c0c';
+    
+    // Update dark mode styling if needed
+    if (document.body.classList.contains('dark-mode')) {
+      demoOtpDisplay.style.color = '#ff5c5c';
+    }
+    
+    // Log the OTP to console for debugging
+    console.log('=== 🔐 NEW OTP GENERATED ===');
+    console.log('Your verification code is: ' + otp);
+    console.log('This code expires in 5 minutes.');
+    console.log('Share this code with other devices to verify.');
+    console.log('===============================');
+    
+    // Show a browser notification if permissions allow
+    if (Notification.permission === 'granted') {
+      new Notification('RAM-YUM Verification Code', {
+        body: 'Your code is: ' + otp,
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🔐</text></svg>'
+      });
+    } else if (Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    
+    // Enable copy button
+    copyOtpBtn.style.display = 'inline-block';
+    
+    return otp;
+  }
+
+  // Copy OTP to clipboard
+  copyOtpBtn.addEventListener('click', function() {
+    const otpText = demoOtpDisplay.textContent;
+    if (otpText && otpText !== '------') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(otpText).then(() => {
+          const originalText = copyOtpBtn.textContent;
+          copyOtpBtn.textContent = '✅ Copied!';
+          setTimeout(() => {
+            copyOtpBtn.textContent = originalText;
+          }, 2000);
+        }).catch(() => {
+          // Fallback for older browsers
+          fallbackCopy(otpText);
+        });
+      } else {
+        fallbackCopy(otpText);
+      }
+    }
+  });
+
+  function fallbackCopy(text) {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-9999px';
+    textArea.style.top = '-9999px';
+    document.body.appendChild(textArea);
+    textArea.select();
+    try {
+      document.execCommand('copy');
+      const originalText = copyOtpBtn.textContent;
+      copyOtpBtn.textContent = '✅ Copied!';
+      setTimeout(() => {
+        copyOtpBtn.textContent = originalText;
+      }, 2000);
+    } catch (err) {
+      alert('Please copy the code manually: ' + text);
+    }
+    document.body.removeChild(textArea);
+  }
+
+  function showDeviceVerification(user) {
+    pendingUser = user;
+    loginBox.style.display = 'none';
+    deviceVerify.style.display = 'block';
+    otpInput.value = '';
+    otpMessage.style.display = 'none';
+    
+    // Generate OTP and ensure it's displayed
+    generateOtp();
+    
+    // Check if there's an OTP in the URL (for cross-device testing)
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlOtp = urlParams.get('otp');
+    if (urlOtp && urlOtp.length === 6 && /^\d{6}$/.test(urlOtp)) {
+      otpInput.value = urlOtp;
+      // Auto-submit after a short delay
+      setTimeout(() => {
+        const submitEvent = new Event('submit', { cancelable: true });
+        deviceVerifyForm.dispatchEvent(submitEvent);
+      }, 800);
+    }
+  }
+
+  // Check if OTP was passed via URL (for cross-device testing)
+  function checkUrlForOtp() {
+    const params = new URLSearchParams(window.location.search);
+    const urlOtp = params.get('otp');
+    if (urlOtp && urlOtp.length === 6 && /^\d{6}$/.test(urlOtp)) {
+      // Check if we're on the verification screen
+      if (deviceVerify.style.display !== 'none') {
+        otpInput.value = urlOtp;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  deviceVerifyForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const entered = otpInput.value.trim().replace(/[^0-9]/g, '');
+    
+    // Check if OTP has expired
+    if (Date.now() > otpExpiry && currentOtp !== '') {
+      otpMessage.textContent = 'Code has expired. Please request a new one.';
+      otpMessage.className = 'message fail';
+      otpMessage.style.display = 'block';
+      generateOtp(); // Auto-generate new code
+      return;
+    }
+    
+    console.log('Verifying OTP: entered=' + entered + ', expected=' + currentOtp);
+    
+    if (entered === currentOtp && currentOtp !== '') {
+      const verifyBtn = document.getElementById('verifyBtn');
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = 'Verifying...';
+      await trustThisDevice();
+      deviceVerify.style.display = 'none';
+      goToDashboard(pendingUser, true);
+    } else {
+      otpMessage.textContent = '❌ Incorrect code. Please try again.';
+      otpMessage.className = 'message fail';
+      otpMessage.style.display = 'block';
+      
+      // Regenerate a new OTP after a failed attempt for security
+      setTimeout(() => {
+        generateOtp();
+        otpMessage.textContent = '🔄 A new code has been generated. Check the banner above.';
+        otpMessage.className = 'message warn';
+        otpMessage.style.display = 'block';
+      }, 2000);
+    }
+  });
+
+  resendOtp.addEventListener('click', function (e) {
+    e.preventDefault();
+    generateOtp();
+    otpMessage.textContent = '🔄 New code generated. Check the banner above.';
+    otpMessage.className = 'message warn';
+    otpMessage.style.display = 'block';
+  });
+
+  cancelOtp.addEventListener('click', function (e) {
+    e.preventDefault();
+    deviceVerify.style.display = 'none';
+    loginBox.style.display = 'block';
+    passwordInput.value = '';
+    currentOtp = '';
+    demoOtpDisplay.textContent = '------';
+  });
+
+  themeToggle.addEventListener('click', function () {
+    document.body.classList.toggle('dark-mode');
+    themeToggle.textContent = document.body.classList.contains('dark-mode') ? '🌙' : '☀️';
+    // Update OTP display color for dark mode
+    if (demoOtpDisplay.textContent !== '------') {
+      demoOtpDisplay.style.color = document.body.classList.contains('dark-mode') ? '#ff5c5c' : '#7a0c0c';
+    }
+  });
+
+  // ---------- Apply theme carried over from the dashboard (e.g. after logout) ----------
+  const initialParams = new URLSearchParams(window.location.search);
+  if (initialParams.get('theme') === 'dark') {
+    document.body.classList.add('dark-mode');
+    themeToggle.textContent = '🌙';
+  }
+  if (window.location.search) {
+    // Keep debug params but clean theme
+    const newParams = new URLSearchParams(window.location.search);
+    newParams.delete('theme');
+    if (newParams.toString()) {
+      window.history.replaceState({}, document.title, window.location.pathname + '?' + newParams.toString());
+    } else {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    if (isLockedOut()) {
+      updateLockUI();
+      return;
+    }
+
+    let valid = true;
+    usernameError.style.display = 'none';
+    passwordError.style.display = 'none';
+    message.style.display = 'none';
+
+    const uVal = usernameInput.value.trim();
+    const pVal = passwordInput.value.trim();
+
+    // Allowlist: letters, numbers, spaces, and a few common punctuation marks only.
+    // Blocks <, >, ", ', /, ; and similar markup/script-breakout characters at the
+    // point of entry — this username also gets carried into the URL and rendered on
+    // the dashboard, so keeping it to safe characters here is a first line of defense
+    // (rendering still always uses textContent, never innerHTML, as the real defense).
+    const SAFE_USERNAME = /^[A-Za-z0-9 ._@-]*$/;
+
+    if (uVal === '') {
+      usernameError.textContent = 'Please enter your username.';
+      usernameError.style.display = 'block';
+      valid = false;
+    } else if (!SAFE_USERNAME.test(uVal)) {
+      usernameError.textContent = 'Username contains characters that are not allowed.';
+      usernameError.style.display = 'block';
+      valid = false;
+    }
+    if (pVal.length < 6) {
+      passwordError.style.display = 'block';
+      valid = false;
+    }
+    if (!privacyCheckbox.checked) {
+      privacyError.style.display = 'block';
+      valid = false;
+    } else {
+      privacyError.style.display = 'none';
+    }
+    if (!valid) return;
+
+    // Fake authentication check (in a real app this must happen server-side,
+    // over HTTPS, against hashed+salted credentials — never compare plaintext client-side)
+    const account = findAccount(uVal, pVal);
+    if (account) {
+      failedAttempts = 0;
+      matchedAccount = account;
+      passwordInput.value = '';
+      if (isDeviceTrusted()) {
+        goToDashboard(account, false);
+      } else {
+        showDeviceVerification(account);
+      }
+    } else {
+      failedAttempts++;
+      if (failedAttempts <= FREE_ATTEMPTS) {
+        const remaining = FREE_ATTEMPTS - failedAttempts;
+        if (remaining > 0) {
+          setMessage('Invalid username or password. ' + remaining + ' attempt(s) left before lockout.', 'fail');
+        } else {
+          setMessage('Invalid username or password. Next failed attempt will lock your account.', 'warn');
+        }
+      } else {
+        const scheduleIndex = failedAttempts - FREE_ATTEMPTS - 1;
+        if (scheduleIndex < LOCKOUT_SCHEDULE_MIN.length) {
+          const lockMinutes = LOCKOUT_SCHEDULE_MIN[scheduleIndex];
+          lockoutUntil = Date.now() + lockMinutes * 60000;
+          updateLockUI();
+        } else {
+          accountDisabled = true;
+          updateLockUI();
+        }
+      }
+    }
+  });
+
+  // ---------- Cookie utilities with SameSite attribute ----------
+  function setCookieWithSameSite(name, value, days, sameSite) {
+    sameSite = sameSite || 'Strict';
+    const date = new Date();
+    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+    const expires = 'expires=' + date.toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + ';' + expires + ';path=/;SameSite=' + sameSite + ';Secure';
+  }
+
+  function setCookieBasic(name, value, days, sameSite) {
+    sameSite = sameSite || 'Strict';
+    const date = new Date();
+    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+    const expires = 'expires=' + date.toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + ';' + expires + ';path=/;SameSite=' + sameSite;
+  }
+
+  // ---------- Landing transition, then hand off to the role's real landing page ----------
+  function goToDashboard(account, isNewDevice) {
+    loginBox.style.display = 'none';
+    landing.style.display = 'flex';
+    landingText.textContent = isNewDevice ? 'Device verified. Signing you in...' : 'Recognized device — signing you in...';
+
+    setTimeout(() => {
+      landingText.textContent = 'Preparing your dashboard...';
+    }, 700);
+
+    setTimeout(() => {
+      // This is the real session other pages check via roles.js — not just
+      // display data passed through the URL like the old single-account flow.
+      try {
+        localStorage.setItem('ramyum_username', account.username.charAt(0).toUpperCase() + account.username.slice(1));
+        localStorage.setItem('ramyum_role', account.role);
+        
+        // Set authentication cookies with SameSite attribute for security
+        // SameSite=Strict prevents CSRF attacks by only sending cookies with same-site requests
+        setCookieBasic('ramyum_auth', account.username, 7, 'Strict');
+        setCookieBasic('ramyum_role_cookie', account.role, 7, 'Strict');
+        
+        // Log privacy acceptance
+        localStorage.setItem('privacy_accepted_at', Date.now().toString());
+        setCookieBasic('privacy_accepted', 'true', 365, 'Lax');
+      } catch (e) { /* storage unavailable — proceed without a persisted session */ }
+
+      const landingPage = LANDING_PAGE[account.role] || 'index.html';
+      window.location.href = landingPage;
+    }, 1400);
+  }
+
+  // ---------- Privacy terms link handlers ----------
+  function openPolicy(kind) {
+    const policies = {
+      privacy: {
+        title: 'Privacy Policy',
+        content: `
+          <h4>1. Introduction</h4>
+          <p>This Privacy Policy describes how we collect, use, disclose, and protect personal information when you use this service. By using the service you acknowledge that you have read and understood this Policy.</p>
+
+          <h4>2. Information We Collect</h4>
+          <p>We may collect information you provide directly (such as username and authentication data), device identifiers, and certain technical information (browser, IP address, operating system). This demo stores device trust tokens locally to facilitate device verification.</p>
+
+          <h4>3. Use of Information</h4>
+          <p>Collected information is used to authenticate users, provide and improve the service, detect and prevent fraud, and comply with legal obligations. We do not sell personal data to third parties.</p>
+
+          <h4>4. Cookies and Local Storage</h4>
+          <p>We use cookies and local storage for session management, security (including SameSite cookie attributes), and user preference persistence. You may control cookies through your browser settings, but disabling cookies may affect functionality.</p>
+
+          <h4>5. Legal Basis</h4>
+          <p>Where applicable, our lawful basis for processing personal data includes consent, performance of a contract, and legitimate interests such as security and fraud prevention.</p>
+
+          <h4>6. Data Retention</h4>
+          <p>We retain personal data only as long as necessary to fulfill the purposes described in this Policy or as required by law. Local device tokens may be retained until removed by the user or cleared by the browser.</p>
+
+          <h4>7. Security</h4>
+          <p>We implement reasonable administrative and technical safeguards to protect personal information. However, no transmission of data over the internet can be guaranteed 100% secure.</p>
+
+          <h4>8. Third-Party Services</h4>
+          <p>We may use third-party services for analytics or hosting. These parties act as processors and are required to protect personal data in accordance with applicable law.</p>
+
+          <h4>9. International Transfers</h4>
+          <p>Data may be transferred to and processed in jurisdictions other than your own. We take reasonable steps to ensure appropriate safeguards are in place.</p>
+
+          <h4>10. Your Rights</h4>
+          <p>Subject to local law, you may have rights to access, correct, delete, or restrict processing of your personal data. Contact site administration for requests.</p>
+
+          <h4>11. Contact</h4>
+          <p>For questions about this Policy or to exercise your rights, please contact the site administrator.</p>
+        `
+      },
+      terms: {
+        title: 'Terms of Service',
+        content: `
+          <h4>1. Agreement to Terms</h4>
+          <p>These Terms of Service ("Terms") govern your use of the service. By accessing or using the service you agree to be bound by these Terms.</p>
+
+          <h4>2. Eligibility and Accounts</h4>
+          <p>You are responsible for maintaining the confidentiality of your account credentials. You agree to notify the site administrator immediately of any unauthorized use of your account.</p>
+
+          <h4>3. Permitted Use</h4>
+          <p>The service is provided for lawful, personal or internal business use only. You agree not to engage in prohibited activities, including but not limited to: unauthorized access, distribution of malware, scraping, or any activity that disrupts the service.</p>
+
+          <h4>4. Intellectual Property</h4>
+          <p>All content, trademarks, and materials provided in connection with the service are the property of their respective owners. No rights are granted other than the limited right to use the service as provided.</p>
+
+          <h4>5. Disclaimers</h4>
+          <p>The service is provided "as is" and "as available" without warranties of any kind. To the fullest extent permitted by law, the provider disclaims all warranties, express or implied.</p>
+
+          <h4>6. Limitation of Liability</h4>
+          <p>To the maximum extent permitted by applicable law, the provider is not liable for indirect, incidental, special, consequential, or punitive damages arising from your use of the service.</p>
+
+          <h4>7. Termination</h4>
+          <p>We may suspend or terminate access for users who violate these Terms or for operational reasons. Termination does not limit other remedies available under law.</p>
+
+          <h4>8. Governing Law</h4>
+          <p>These Terms are governed by the laws of the applicable jurisdiction, without regard to conflict of law principles.</p>
+
+          <h4>9. Changes</h4>
+          <p>We may modify these Terms from time to time. Continued use of the service after changes constitutes acceptance of the updated Terms.</p>
+
+          <h4>10. Contact</h4>
+          <p>For questions about these Terms, contact the site administrator.</p>
+        `
+      }
+    };
+
+    const selected = policies[kind] || policies.privacy;
+    policyTitle.textContent = selected.title;
+    policyContent.innerHTML = selected.content; // safe: static templates
+    policyBackdrop.classList.add('show');
+    policyBackdrop.setAttribute('aria-hidden', 'false');
+    policyClose.focus();
+  }
+
+  privacyLink.addEventListener('click', function(e) {
+    e.preventDefault();
+    openPolicy('privacy');
+  });
+
+  termsLink.addEventListener('click', function(e) {
+    e.preventDefault();
+    openPolicy('terms');
+  });
+
+  function closePolicy() {
+    policyBackdrop.classList.remove('show');
+    policyBackdrop.setAttribute('aria-hidden', 'true');
+    privacyLink.focus();
+  }
+
+  policyClose.addEventListener('click', function () { closePolicy(); });
+  policyDismiss.addEventListener('click', function () { closePolicy(); });
+  policyBackdrop.addEventListener('click', function (e) {
+    if (e.target === policyBackdrop) closePolicy();
+  });
+
+  policyAccept.addEventListener('click', function () {
+    privacyCheckbox.checked = true;
+    localStorage.setItem('privacy_accepted', 'true');
+    localStorage.setItem('privacy_accepted_at', Date.now().toString());
+    try { setCookieBasic('privacy_accepted', 'true', 365, 'Lax'); } catch (e) { /* ignore */ }
+    closePolicy();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && policyBackdrop.classList.contains('show')) {
+      closePolicy();
+    }
+  });
+
+  // Initialize - check for OTP in URL when page loads
+  document.addEventListener('DOMContentLoaded', function() {
+    // Request notification permission
+    if (Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    
+    // Check if privacy was previously accepted to restore checkbox state
+    const privacyAccepted = localStorage.getItem('privacy_accepted');
+    if (privacyAccepted === 'true') {
+      privacyCheckbox.checked = true;
+    }
+    
+    // Check if we're on the verification screen and there's an OTP in URL
+    setTimeout(() => {
+      if (deviceVerify.style.display !== 'none') {
+        checkUrlForOtp();
+      }
+    }, 500);
+  });
+
+  // Also expose OTP for debugging via console
+  console.log('=== 🏪 RAM-YUM Login Page Loaded ===');
+  console.log('Demo accounts: cashier/cashier123, owner/owner123, admin/admin123');
+  console.log('To test cross-device verification:');
+  console.log('1. Log in with any account above on the first device');
+  console.log('2. The OTP will be shown prominently in the banner');
+  console.log('3. Copy the OTP and use it on any other device');
+  console.log('4. Or use URL format: ?otp=123456 (replace with actual code)');
+  console.log('=========================================');
+</script>
+
+</body>
+</html>

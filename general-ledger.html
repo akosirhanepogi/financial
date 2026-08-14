@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Ledger - Ram-Yum Financial</title>
+    <!-- Google Fonts: Glory and Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Glory:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="roles.js"></script>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" placeholder="Search ledger entries...">
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+            <button class="icon-btn" style="cursor: pointer;"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="image/logo.png" alt="Ram-Yum Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>RAM-YUM</h1>
+                    <p>KOREAN & JAPANESE STORE</p>
+                </div>
+            </div>
+
+            <!-- Navigation Sidebar -->
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <div class="menu-section-title">TRANSACTION CORE</div>
+                <a href="general-ledger.html" class="nav-item active"><i class="fa-solid fa-book"></i> General Ledger</a>
+                <a href="accounts-payable.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Accounts Payable (AP)</a>
+                <a href="accounts-receivable.html" class="nav-item"><i class="fa-solid fa-receipt"></i> Accounts Receivable (AR)</a>
+                <a href="disbursement-management.html" class="nav-item"><i class="fa-solid fa-money-bill-transfer"></i> Disbursement Management</a>
+                <a href="collection-management.html" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Collection Management</a>
+                <a href="budget-management.html" class="nav-item"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+                <a href="cash-management.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Cash Management</a>
+                <a href="financial-reporting.html" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Financial Reporting</a>
+                <a href="tax-management.html" class="nav-item"><i class="fa-solid fa-percent"></i> Tax Management</a>
+            </nav>
+
+            <div class="sidebar-user">
+    <div class="user-avatar">
+        <i class="fa-solid fa-circle-user"></i>
+    </div>
+    <div class="user-info">
+        <span class="user-name">Loading...</span>
+        <!-- Added the class "user-email" here to easily change it via JavaScript -->
+        <span class="user-email">loading@gmail.com</span> 
+    </div>
+    <i class="fa-solid fa-ellipsis-vertical user-more"></i>
+</div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA FOR GENERAL LEDGER -->
+        <main class="content-area">
+            
+            <!-- Page Heading & Controls -->
+            <div class="welcome-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <h2>General Ledger</h2>
+                    <p>Master record of all financial entries for Ram-Yum Store</p>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
+                    <button class="action-restricted-btn" id="openModalBtn" style="background-color: #CE1126; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                        <i class="fa-solid fa-plus"></i> New Journal Entry
+                    </button>
+                </div>
+            </div>
+
+            <!-- Financial Summary Cards -->
+            <section class="stat-cards" style="margin-bottom: 24px;">
+                <div class="card">
+                    <h3 id="assetsBalance" class="card-num" style="color: #1A1A1A;">₱0.00</h3>
+                    <p class="card-label">Total Assets Balance</p>
+                </div>
+                <div class="card">
+                    <h3 id="totalDebitsCard" class="card-num" style="color: #2e7d32;">₱0.00</h3>
+                    <p class="card-label">Total Debits (Mtd)</p>
+                </div>
+                <div class="card">
+                    <!-- FIXED: Changed ID from totalDebitsCard to totalCreditsCard -->
+                    <h3 id="totalCreditsCard" class="card-num" style="color: #c62828;">₱0.00</h3>
+                    <p class="card-label">Total Credits (Mtd)</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-num" style="color: #ff9800;">0</h3>
+                    <p class="card-label">Unposted Batches</p>
+                </div>
+            </section>
+
+            <!-- Filters Bar -->
+            <!-- Filters Bar -->
+            <div style="background: white; padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <span style="font-weight: 700; font-size: 13px; color: #999; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 4px;">
+                    <i class="fa-solid fa-filter" style="margin-right: 6px; color: #CE1126;"></i>Filter
+                </span>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-book" style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 12px; pointer-events: none;"></i>
+                    <select id="filterAccountSelect" style="padding: 8px 12px 8px 32px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 13px; color: #333; background: #fafafa; cursor: pointer; appearance: none; -webkit-appearance: none; min-width: 190px; outline: none; font-family: 'Glory', sans-serif;">
+                        <option value="ALL">All Accounts</option>
+                        <option value="1000">1000 - Cash at Hand</option>
+                        <option value="1200">1200 - Food Inventory</option>
+                        <option value="4000">4000 - Sales Revenue</option>
+                        <option value="5000">5000 - Store Rent Expense</option>
+                    </select>
+                </div>
+                <div style="position: relative;">
+                    <i class="fa-regular fa-calendar" style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #aaa; font-size: 12px; pointer-events: none;"></i>
+                    <select id="filterDateSelect" style="padding: 8px 12px 8px 32px; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 13px; color: #333; background: #fafafa; cursor: pointer; appearance: none; -webkit-appearance: none; min-width: 170px; outline: none; font-family: 'Glory', sans-serif;">
+                    </select>
+                </div>
+            </div>
+
+            <!-- The Ledger Master Table -->
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #eee; color: #555; font-weight: 600;">
+                            <th style="padding: 14px 16px;">Date</th>
+                            <th style="padding: 14px 16px;">Ref ID</th>
+                            <th style="padding: 14px 16px;">Account Description</th>
+                            <th style="padding: 14px 16px;">Type</th>
+                            <th style="padding: 14px 16px; text-align: right;">Debit (+)</th>
+                            <th style="padding: 14px 16px; text-align: right;">Credit (-)</th>
+                            <th style="padding: 14px 16px; text-align: right;">Running Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledgerTableBody" style="color: #333;">
+                        <tr id="emptyRow">
+                            <td colspan="7" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-folder-open" style="font-size: 28px; color: #ccc;"></i>
+                                    <span>No transactions recorded yet. Click "New Journal Entry" to begin.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== NEW JOURNAL ENTRY POP-UP BOX ==================== -->
+    <div id="entryModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 550px; border-radius: 8px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Glory', sans-serif;">
+            
+            <!-- Modal Window Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h3 style="font-size: 20px; color: #1A1A1A;"><i class="fa-solid fa-pen-to-square" style="color: #CE1126; margin-right: 8px;"></i>New Journal Entry</h3>
+                <button id="closeModalBtn" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+
+            <!-- Input Fields Form Layout -->
+            <form id="journalForm">
+                <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Transaction Date</label>
+                        <input type="date" id="dateInput" value="2026-07-18" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Reference ID</label>
+                        <input type="text" id="refInput" value="#GL-0295" readonly style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; background: #f5f5f5; color: #777; box-sizing: border-box;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Account Description</label>
+                    <input type="text" id="descInput" placeholder="e.g., Purchased bulk inventory snacks" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                </div>
+
+                <!-- Balanced Accounting Item Entry Row -->
+                <div style="background: #fdfdfd; border: 1px solid #eee; border-radius: 6px; padding: 12px; margin-bottom: 20px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Select Target Account</label>
+                    <select id="accountSelect" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 12px;">
+                        <option value="1000">1000 - Cash at Hand (Asset)</option>
+                        <option value="1200">1200 - Food Inventory (Asset)</option>
+                        <option value="4000">4000 - Sales Revenue (Revenue)</option>
+                        <option value="5000">5000 - Store Rent Expense (Expense)</option>
+                    </select>
+
+                    <div style="display: flex; gap: 16px;">
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 12px; color: #666; margin-bottom: 4px;">Debit Value (+)</label>
+                            <input type="number" step="0.01" id="debitInput" placeholder="₱0.00" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 12px; color: #666; margin-bottom: 4px;">Credit Value (-)</label>
+                            <input type="number" step="0.01" id="creditInput" placeholder="₱0.00" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Confirmation Controls -->
+                <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #eee; padding-top: 16px;">
+                    <button type="button" id="cancelModalBtn" style="padding: 10px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-weight: 600; color: #666;">Cancel</button>
+                    <button type="submit" style="padding: 10px 20px; border: none; background: #CE1126; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Post Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CONTROLLER TOGGLE LOGIC ==================== -->
+    <script>
+    const modal = document.getElementById('entryModal');
+    const openBtn = document.getElementById('openModalBtn');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const cancelBtn = document.getElementById('cancelModalBtn');
+    const journalForm = document.getElementById('journalForm');
+    const tableBody = document.getElementById('ledgerTableBody');
+    const assetsBalanceCard = document.getElementById('assetsBalance');
+    const filterDateSelect = document.getElementById('filterDateSelect');
+    const filterSelect = document.getElementById('filterAccountSelect');
+    const totalDebitsCard = document.getElementById('totalDebitsCard');
+    const totalCreditsCard = document.getElementById('totalCreditsCard');
+
+    // Load existing transactions from browser memory or start empty
+    let transactions = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+    let currentBalance = 0.00;
+
+    // --- FUNCTION TO RENDER ALL ROWS ---
+    function renderTable() {
+        tableBody.innerHTML = '';
+        currentBalance = 0.00;
+        let totalDebits = 0.00;
+        let totalCredits = 0.00;
+
+        if (transactions.length === 0) {
+            tableBody.innerHTML = `
+                <tr id="emptyRow">
+                    <td colspan="7" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-folder-open" style="font-size: 28px; color: #ccc;"></i>
+                            <span>No transactions recorded yet. Click "New Journal Entry" to begin.</span>
+                        </div>
+                    </td>
+                </tr>`;
+            assetsBalanceCard.textContent = "₱0.00";
+            totalDebitsCard.textContent = "₱0.00"; 
+            totalCreditsCard.textContent = "₱0.00"; 
+            return;
+        }
+
+        // Loop through saved items, calculate elements, and build table template
+        transactions.forEach(tx => {
+            currentBalance = currentBalance + tx.debit - tx.credit;
+            
+            totalDebits += tx.debit;
+            totalCredits += tx.credit;
+
+            let typeLabel = '<span style="background: #e3f2fd; color: #0d47a1; padding: 3px 8px; border-radius: 4px; font-size: 12px;">Asset</span>';
+            if (tx.account === "4000") typeLabel = '<span style="background: #e8f5e9; color: #1b5e20; padding: 3px 8px; border-radius: 4px; font-size: 12px;">Revenue</span>';
+            if (tx.account === "5000") typeLabel = '<span style="background: #ffebee; color: #b71c1c; padding: 3px 8px; border-radius: 4px; font-size: 12px;">Expense</span>';
+
+            const newRow = document.createElement('tr');
+            newRow.style.borderBottom = "1px solid #eee";
+            newRow.setAttribute('data-account', tx.account); 
+            newRow.innerHTML = `
+                <td style="padding: 14px 16px;">${tx.date}</td>
+                <td style="padding: 14px 16px; font-weight: 600; color: #555;">${tx.ref}</td>
+                <td style="padding: 14px 16px;">${tx.desc}</td>
+                <td style="padding: 14px 16px;">${typeLabel}</td>
+                <td class="amount-cell" style="padding: 14px 16px; text-align: right; color: #2e7d32; font-weight: 600;">${tx.debit > 0 ? '₱' + tx.debit.toFixed(2) : '—'}</td>
+                <td class="amount-cell" style="padding: 14px 16px; text-align: right; color: #c62828; font-weight: 600;">${tx.credit > 0 ? '₱' + tx.credit.toFixed(2) : '—'}</td>
+                <td class="amount-cell" style="padding: 14px 16px; text-align: right; font-weight: 600;">₱${currentBalance.toFixed(2)}</td>
+            `;
+            tableBody.appendChild(newRow);
+        });
+
+        // Update Summary Metric Metric Cards
+        assetsBalanceCard.textContent = `₱${currentBalance.toFixed(2)}`;
+        totalDebitsCard.textContent = `₱${totalDebits.toFixed(2)}`;
+        totalCreditsCard.textContent = `₱${totalCredits.toFixed(2)}`;
+    }
+
+    // Modal triggers
+    openBtn.addEventListener('click', () => modal.style.display = 'flex');
+    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    cancelBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    // Handle posting form data
+    journalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const accountSelect = document.getElementById('accountSelect');
+        const accountText = accountSelect.options[accountSelect.selectedIndex].text;
+        
+        // Format the input date cleanly (e.g., "Jul 18, 2026")
+        const rawDate = document.getElementById('dateInput').value;
+        let formattedDate = rawDate;
+        if(rawDate) {
+            const dateObj = new Date(rawDate);
+            formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        // Create a transaction object
+        const newTx = {
+            date: formattedDate,
+            ref: document.getElementById('refInput').value,
+            desc: `${document.getElementById('descInput').value} (${accountText.split(' - ')[1].split(' (')[0]})`,
+            account: accountSelect.value,
+            debit: parseFloat(document.getElementById('debitInput').value) || 0,
+            credit: parseFloat(document.getElementById('creditInput').value) || 0
+        };
+
+        // Push to master array, save to localStorage, render updates
+        transactions.push(newTx);
+        localStorage.setItem('ledgerEntries', JSON.stringify(transactions));
+        
+        renderTable();
+        journalForm.reset();
+        
+        // Reset readOnly reference fallback default value
+        document.getElementById('refInput').value = "#GL-0295";
+        document.getElementById('dateInput').value = "2026-07-18";
+        
+        modal.style.display = 'none';
+    });
+
+    // Dynamic Calendar Generator
+const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    
+    // Define which years you want to support (e.g., current year 2026 and future years)
+    const years = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040]; 
+
+    let dateOptionsHtml = '<option value="ALL">All Transactions</option>';
+
+    // Loop through each year and each month to build the dropdown options
+    years.forEach(year => {
+        // Add an option to filter the entire year at once
+        dateOptionsHtml += `<option value="${year}">Full Year ${year}</option>`;
+        
+        // Add each individual month for that year
+        shortMonths.forEach((shortMon, index) => {
+            // The value combines month and year (e.g., "Jul 2026") to match your row text
+            const filterValue = `${shortMon} , ${year}`; 
+            const displayName = `${fullMonths[index]} ${year}`;
+            
+            dateOptionsHtml += `<option value="${filterValue}">${displayName}</option>`;
+        });
+    });
+
+    filterDateSelect.innerHTML = dateOptionsHtml;
+    
+    // Default the view to the current month/year
+    filterDateSelect.value = "Jul , 2026";
+
+    // Dropdown filter selector logic
+   // DELETE THE OLD filterSelect.addEventListener AND PASTE THIS NEW BLOCK: 
+   function applyFilters() {
+        const selectedAccount = filterSelect.value;
+        const selectedDate = filterDateSelect.value; // e.g., "ALL", "2026", or "Jul , 2026"
+        const rows = tableBody.querySelectorAll('tr');
+
+        rows.forEach(row => {
+            if (row.id === 'emptyRow') return;
+
+            const rowAccount = row.getAttribute('data-account');
+            const rowDateText = row.cells[0].textContent; // e.g., "Jul 18, 2026"
+
+            // 1. Check account match
+            const accountMatches = (selectedAccount === 'ALL' || rowAccount === selectedAccount);
+            
+            // 2. Check date match
+            let dateMatches = false;
+            if (selectedDate === 'ALL') {
+                dateMatches = true;
+            } else if (selectedDate.includes(',')) {
+                // Split "Jul , 2026" into ["Jul", "2026"]
+                const [mon, yr] = selectedDate.split(' , ');
+                dateMatches = rowDateText.includes(mon) && rowDateText.includes(yr);
+            } else {
+                // If it's just a full year selection like "2026"
+                dateMatches = rowDateText.includes(selectedDate);
+            }
+
+            // Display or hide row based on conditions
+            if (accountMatches && dateMatches) {
+                row.style.display = ''; 
+            } else {
+                row.style.display = 'none'; 
+            }
+        });
+    }
+
+    filterSelect.addEventListener('change', applyFilters);
+    filterDateSelect.addEventListener('change', applyFilters);
+
+    // This should remain as your very last line
+    RamyumRoles.mountUserBadge();
+    renderTable();
+    applyFilters();
+</script>
+<script src="settings.js"></script>
+</body>
+</html>

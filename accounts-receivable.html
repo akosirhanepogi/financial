@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts Receivable - Ram-Yum Financial</title>
+    <!-- Google Fonts: Glory and Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Glory:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="roles.js"></script>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" placeholder="Search receivable entries...">
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+            <button class="icon-btn" style="cursor: pointer;"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- ==================== SIDEBAR START ==================== -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="image/logo.png" alt="Ram-Yum Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>RAM-YUM</h1>
+                    <p>KOREAN & JAPANESE STORE</p>
+                </div>
+            </div>
+
+            <!-- Navigation Sidebar -->
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <div class="menu-section-title">TRANSACTION CORE</div>
+                <a href="general-ledger.html" class="nav-item"><i class="fa-solid fa-book"></i> General Ledger</a>
+                <a href="accounts-payable.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Accounts Payable (AP)</a>
+                <a href="accounts-receivable.html" class="nav-item active"><i class="fa-solid fa-receipt"></i> Accounts Receivable (AR)</a>
+                <a href="disbursement-management.html" class="nav-item"><i class="fa-solid fa-money-bill-transfer"></i> Disbursement Management</a>
+                <a href="collection-management.html" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Collection Management</a>
+                <a href="budget-management.html" class="nav-item"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+                <a href="cash-management.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Cash Management</a>
+                <a href="financial-reporting.html" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Financial Reporting</a>
+                <a href="tax-management.html" class="nav-item"><i class="fa-solid fa-percent"></i> Tax Management</a>
+            </nav>
+
+            <div class="sidebar-user">
+    <div class="user-avatar">
+        <i class="fa-solid fa-circle-user"></i>
+    </div>
+    <div class="user-info">
+        <span class="user-name">Loading...</span>
+        <!-- Added the class "user-email" here to easily change it via JavaScript -->
+        <span class="user-email">loading@gmail.com</span> 
+    </div>
+    <i class="fa-solid fa-ellipsis-vertical user-more"></i>
+</div>
+        </aside>
+<main class="content-area">
+            
+            <div class="welcome-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <h2>Accounts Receivable (AR)</h2>
+                    <p>Track client invoices and incoming payments for Ram-Yum Store</p>
+                </div>
+                <button class="action-restricted-btn" id="openArModalBtn" style="background-color: #2e7d32; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                    <i class="fa-solid fa-receipt"></i> Issue Client Invoice
+                </button>
+            </div>
+
+            <!-- AR Metrics Summary Cards -->
+            <section class="stat-cards" style="margin-bottom: 24px;">
+                <div class="card">
+                    <h3 id="totalArBalance" class="card-num" style="color: #1976d2;">₱0.00</h3>
+                    <p class="card-label">Total Outstanding Receivables</p>
+                </div>
+                <div class="card">
+                    <h3 id="paymentsCollectedMtd" class="card-num" style="color: #2e7d32;">₱0.00</h3>
+                    <p class="card-label">Payments Collected (Mtd)</p>
+                </div>
+                <div class="card">
+                    <h3 id="pendingInvoicesCount" class="card-num" style="color: #ff9800;">0</h3>
+                    <p class="card-label">Pending Customer Invoices</p>
+                </div>
+            </section>
+
+            <!-- AR Ledger Table -->
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #eee; color: #555; font-weight: 600;">
+                            <th style="padding: 14px 16px;">Due Date</th>
+                            <th style="padding: 14px 16px;">Invoice #</th>
+                            <th style="padding: 14px 16px;">Client Name</th>
+                            <th style="padding: 14px 16px;">Status</th>
+                            <th style="padding: 14px 16px; text-align: right;">Invoice Amount (Debit)</th>
+                            <th style="padding: 14px 16px; text-align: right;">Amount Paid (Credit)</th>
+                            <th style="padding: 14px 16px; text-align: right;">Open Balance</th>
+                            <th style="padding: 14px 16px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="arTableBody" style="color: #333;">
+                        <!-- JavaScript dynamic lines load here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== NEW AR INVOICE MODAL ==================== -->
+    <div id="arModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 500px; border-radius: 8px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Glory', sans-serif;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h3 style="font-size: 20px; color: #1A1A1A;"><i class="fa-solid fa-receipt" style="color: #2e7d32; margin-right: 8px;"></i>Issue Client Invoice</h3>
+                <button id="closeArModalBtn" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+
+            <form id="arForm">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Client Name</label>
+                    <input type="text" id="customerInput" placeholder="e.g., Local Seoul Distribution Co." required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; gap: 16px; margin-bottom: 16px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Invoice Number</label>
+                        <input type="text" id="invoiceInput" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; background: #f9f9f9;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Due Date</label>
+                        <input type="date" id="dueDateInput" value="2026-07-25" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 16px; margin-bottom: 20px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Invoice Amount (₱)</label>
+                        <input type="number" step="0.01" id="arAmountInput" placeholder="0.00" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Status</label>
+                        <select id="statusSelect" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" id="cancelArModalBtn" style="padding: 10px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; color: #666;">Cancel</button>
+                    <button type="submit" style="padding: 10px 20px; border: none; background: #2e7d32; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Save Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CONTROLLER DATA FLOW SCRIPT ==================== -->
+    <script>
+        const arModal = document.getElementById('arModal');
+        const openArBtn = document.getElementById('openArModalBtn');
+        const closeArBtn = document.getElementById('closeArModalBtn');
+        const cancelArBtn = document.getElementById('cancelArModalBtn');
+        const arForm = document.getElementById('arForm');
+        const arTableBody = document.getElementById('arTableBody');
+
+        const totalArBalanceCard = document.getElementById('totalArBalance');
+        const paymentsCollectedCard = document.getElementById('paymentsCollectedMtd');
+        const pendingCountCard = document.getElementById('pendingInvoicesCount');
+
+        let arInvoices = JSON.parse(localStorage.getItem('ramYumReceivables')) || [];
+        let nextArId = 1;
+        arInvoices.forEach(inv => { if (!inv.id) inv.id = nextArId; nextArId++; });
+        if (arInvoices.length) nextArId = Math.max(...arInvoices.map(inv => inv.id)) + 1;
+
+        // Direct Sync Pipeline to the Master General Ledger (`ref` and `desc` keys)
+        function syncToGeneralLedger(invoice) {
+            let ledgerEntries = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+            
+            const alreadyExists = ledgerEntries.some(entry => entry.ref === `#${invoice.invoiceNum}`);
+            if (alreadyExists) return;
+
+            const ledgerRevenueEntry = {
+                date: invoice.dueDate,
+                ref: `#${invoice.invoiceNum}`,
+                desc: `Customer Pay: ${invoice.customer}`,
+                account: "4000", // Revenue Tracking Code
+                type: "Revenue",
+                debit: 0,
+                credit: invoice.amount // Incoming customer cash raises account credit value
+            };
+
+            ledgerEntries.push(ledgerRevenueEntry);
+            localStorage.setItem('ledgerEntries', JSON.stringify(ledgerEntries));
+        }
+
+        function renderArTable() {
+            arTableBody.innerHTML = '';
+            let totalOutstanding = 0;
+            let totalCollected = 0;
+            let pendingCount = 0;
+
+            if (arInvoices.length === 0) {
+                arTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic;">
+                            No customer receivable lines found.
+                        </td>
+                    </tr>`;
+                updateSummaryCards(0, 0, 0);
+                return;
+            }
+
+            arInvoices.forEach((invoice, index) => {
+                let debitAmt = invoice.amount;
+                let creditAmt = invoice.status === 'Paid' ? invoice.amount : 0;
+                let openBalance = debitAmt - creditAmt;
+
+                totalOutstanding += openBalance;
+                if (invoice.status === 'Paid') {
+                    totalCollected += invoice.amount;
+                    syncToGeneralLedger(invoice);
+                } else {
+                    pendingCount++;
+                }
+
+                let statusBadge = invoice.status === 'Paid' 
+                    ? '<span style="background: #e8f5e9; color: #1b5e20; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight:600; cursor:pointer;" onclick="toggleStatus('+index+')">Paid</span>'
+                    : '<span style="background: #fff3e0; color: #e65100; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight:600; cursor:pointer;" onclick="toggleStatus('+index+')">Unpaid</span>';
+
+                const row = document.createElement('tr');
+                row.style.borderBottom = "1px solid #eee";
+                row.innerHTML = `
+                    <td style="padding: 14px 16px;">${invoice.dueDate}</td>
+                    <td style="padding: 14px 16px; font-weight: 600; color: #555;">${invoice.invoiceNum}</td>
+                    <td style="padding: 14px 16px;">${invoice.customer}</td>
+                    <td style="padding: 14px 16px;">${statusBadge}</td>
+                    <td style="padding: 14px 16px; text-align: right; font-weight: 600;">₱${debitAmt.toFixed(2)}</td>
+                    <td style="padding: 14px 16px; text-align: right; color: #2e7d32; font-weight: 600;">${creditAmt > 0 ? '₱' + creditAmt.toFixed(2) : '—'}</td>
+                    <td style="padding: 14px 16px; text-align: right; color: #1976d2; font-weight: 600;">₱${openBalance.toFixed(2)}</td>
+                    <td style="padding: 14px 16px;">${RamyumRoles.deleteButtonHtml('data-id="' + invoice.id + '"', 'delete-ar-btn')}</td>
+                `;
+                arTableBody.appendChild(row);
+            });
+
+            updateSummaryCards(totalOutstanding, totalCollected, pendingCount);
+
+            document.querySelectorAll('.delete-ar-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteArInvoice(parseInt(btn.getAttribute('data-id'), 10)));
+            });
+        }
+
+        function deleteArInvoice(id) {
+            if (!RamyumRoles.canDelete()) {
+                RamyumRoles.blockedAlert();
+                return;
+            }
+            const invoice = arInvoices.find(inv => inv.id === id);
+            if (!invoice) return;
+            if (!confirm('Delete customer invoice ' + invoice.invoiceNum + ' (' + invoice.customer + ')? This cannot be undone.')) return;
+
+            arInvoices = arInvoices.filter(inv => inv.id !== id);
+            localStorage.setItem('ramYumReceivables', JSON.stringify(arInvoices));
+
+            let ledgerEntries = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+            ledgerEntries = ledgerEntries.filter(entry => entry.ref !== `#${invoice.invoiceNum}`);
+            localStorage.setItem('ledgerEntries', JSON.stringify(ledgerEntries));
+
+            renderArTable();
+        }
+
+        function updateSummaryCards(outstanding, collected, pendingCount) {
+            totalArBalanceCard.textContent = `₱${outstanding.toFixed(2)}`;
+            paymentsCollectedCard.textContent = `₱${collected.toFixed(2)}`;
+            pendingCountCard.textContent = pendingCount;
+        }
+
+        window.toggleStatus = function(index) {
+            arInvoices[index].status = arInvoices[index].status === 'Paid' ? 'Unpaid' : 'Paid';
+            
+            if (arInvoices[index].status === 'Unpaid') {
+                let ledgerEntries = JSON.parse(localStorage.getItem('ledgerEntries')) || [];
+                ledgerEntries = ledgerEntries.filter(entry => entry.ref !== `#${arInvoices[index].invoiceNum}`);
+                localStorage.setItem('ledgerEntries', JSON.stringify(ledgerEntries));
+            }
+
+            localStorage.setItem('ramYumReceivables', JSON.stringify(arInvoices));
+            renderArTable();
+        }
+
+        // Open Modal with automatic Date-Time Timestamp Generation (Option 2)
+        openArBtn.addEventListener('click', () => {
+            arModal.style.display = 'flex';
+            
+            const now = new Date();
+            const timestamp = now.getFullYear() + 
+                              String(now.getMonth() + 1).padStart(2, '0') + 
+                              String(now.getDate()).padStart(2, '0') + "-" +
+                              String(now.getHours()).padStart(2, '0') + 
+                              String(now.getMinutes()).padStart(2, '0');
+
+            document.getElementById('invoiceInput').value = `INV-${timestamp}`;
+        });
+
+        closeArBtn.addEventListener('click', () => arModal.style.display = 'none');
+        cancelArBtn.addEventListener('click', () => arModal.style.display = 'none');
+
+        arForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const rawDate = document.getElementById('dueDateInput').value;
+            let formattedDate = rawDate;
+            if(rawDate) {
+                const dateObj = new Date(rawDate);
+                formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+
+            const newInvoice = {
+                id: nextArId++,
+                customer: document.getElementById('customerInput').value,
+                invoiceNum: document.getElementById('invoiceInput').value,
+                dueDate: formattedDate,
+                amount: parseFloat(document.getElementById('arAmountInput').value) || 0,
+                status: document.getElementById('statusSelect').value
+            };
+
+            arInvoices.push(newInvoice);
+            localStorage.setItem('ramYumReceivables', JSON.stringify(arInvoices));
+            
+            renderArTable();
+            arForm.reset();
+            document.getElementById('dueDateInput').value = "2026-07-25";
+            arModal.style.display = 'none';
+        });
+
+        RamyumRoles.mountUserBadge();
+        renderArTable();
+    </script>
+    <script src="settings.js"></script>
+</body>
+</html>

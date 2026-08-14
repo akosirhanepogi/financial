@@ -1,0 +1,81 @@
+/* RAM-YUM Store — Shared cross-page data bridge.
+   Each management page has its own in-memory state (resets on reload — no backend yet).
+   To let the Dashboard show a live overview, each page mirrors its current totals and
+   recent actions into localStorage, which IS shared across pages on the same origin.
+   This is read-only convenience data for the dashboard; it is never trusted for
+   calculations on the page that owns it. */
+
+(function (global) {
+  const SUMMARY_KEY = 'ramyum_summary';
+  const ACTIVITY_KEY = 'ramyum_activity';
+  const SESSION_KEY = 'ramyum_session';
+  const MAX_ACTIVITY = 30;
+
+  function readSummary() {
+    try {
+      return JSON.parse(localStorage.getItem(SUMMARY_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeSummary(moduleKey, data) {
+    try {
+      const current = readSummary();
+      current[moduleKey] = data;
+      current.updatedAt = Date.now();
+      localStorage.setItem(SUMMARY_KEY, JSON.stringify(current));
+    } catch (e) { /* storage unavailable — dashboard falls back to empty state */ }
+  }
+
+  function readActivity() {
+    try {
+      return JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function pushActivity(entry) {
+    try {
+      const list = readActivity();
+      list.unshift({
+        module: entry.module,
+        text: entry.text,
+        detail: entry.detail || '',
+        amount: entry.amount || '',
+        timestamp: Date.now()
+      });
+      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(list.slice(0, MAX_ACTIVITY)));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  // ---------- Session (sessionStorage — survives page-to-page navigation in this tab,
+  // clears automatically when the tab/browser closes, matching normal "logged in" behavior) ----------
+  function writeSession(data) {
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+    } catch (e) { /* storage unavailable — session just won't persist across pages */ }
+  }
+
+  function readSession() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const session = JSON.parse(raw);
+      if (!session || !session.expiresAt || Date.now() >= session.expiresAt) {
+        sessionStorage.removeItem(SESSION_KEY);
+        return null;
+      }
+      return session;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearSession() {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { /* storage unavailable */ }
+  }
+
+  global.RamyumBridge = { readSummary, writeSummary, readActivity, pushActivity, writeSession, readSession, clearSession };
+})(window);

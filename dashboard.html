@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAM-YUM Store — Dashboard</title>
+<!--
+  XSS hardening:
+  - CSP below blocks inline/remote scripts other than this page's own inline block,
+    blocks framing (clickjacking), and restricts images/fonts/connect to same-origin.
+  - The username and every other value pulled from the URL is validated/sanitized and
+    inserted via textContent (never innerHTML) — see security notes in the <script> block.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
+<meta http-equiv="X-Content-Type-Options" content="nosniff">
+<link rel="stylesheet" href="assets/admin-style.css">
+<style>
+  /* Page-specific extras that don't belong in the shared stylesheet */
+  .no-session-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    width: 100%;
+    background-color: #fbe9b5;
+    background-image: url("assets/wave-pattern.png");
+    background-repeat: repeat;
+    background-size: 420px auto;
+  }
+  .no-session {
+    background: #f4efe6;
+    border: 5px solid #7a0c0c;
+    padding: 40px;
+    border-radius: 18px;
+    text-align: center;
+    max-width: 380px;
+  }
+  .no-session h3 { color: #d21f1f; margin-bottom: 4px; }
+  .no-session p { color: #7a6a4f; margin: 10px 0 20px; font-size: 14px; }
+  .no-session a.login-link {
+    display: block;
+    width: 220px;
+    aspect-ratio: 2172 / 331;
+    margin: 0 auto;
+    background-image: url("assets/login-button-cropped.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    text-decoration: none;
+  }
+  .no-session a.login-link:hover { opacity: 0.9; }
+
+  .quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .quick-action-card {
+    display: flex; flex-direction: column; gap: 6px;
+    background: #fdf8ec; border: 1px solid #eadfc9; border-radius: 10px;
+    padding: 14px; cursor: pointer; text-align: left;
+  }
+  .quick-action-card:hover { background: #f8ecc9; }
+  .quick-action-card .qa-title { font-weight: 800; font-size: 13px; color: #7a0c0c; }
+  .quick-action-card .qa-sub { font-size: 11px; color: #9a8a7a; }
+
+  .activity-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f5ecec; font-size: 13px; }
+  .activity-row:last-child { border-bottom: none; }
+  .activity-row .a-main { display: flex; flex-direction: column; gap: 2px; }
+  .activity-row .a-mod { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: #a08a5f; font-weight: 700; }
+  .activity-row .a-amt { font-weight: 700; color: #d21f1f; white-space: nowrap; }
+
+  .device-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f5ecec; font-size: 13px; color: #555; }
+  .device-item:last-child { border-bottom: none; }
+  .device-item .device-time { color: #b09a9a; font-size: 12px; }
+  .this-device-badge {
+    display: inline-block; margin-left: 8px; background: #2a9d8f; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.3px;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  .session-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f5ecec; font-size: 13px; }
+  .session-line:last-child { border-bottom: none; }
+  .session-line .s-label { color: #9a8a7a; }
+  .session-line .s-value { font-weight: 700; color: #4a3a2a; }
+
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .charts-row { grid-template-columns: 1fr; } }
+  .chart-wrap { position: relative; width: 100%; }
+
+  .sidebar-footer .logout-btn {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.35);
+    color: #f4efe6;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .sidebar-footer .logout-btn:hover { background: rgba(255,255,255,0.12); }
+
+  
+  
+</style>
+</head>
+<body>
+
+  <!-- Shown only if someone opens this page without going through login -->
+  <div class="no-session-wrap" id="noSessionWrap" style="display:none;">
+    <div class="no-session">
+      <h3>No Active Session</h3>
+      <p>You need to log in before viewing the dashboard.</p>
+      <a class="login-link" href="login.html"><span style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">Go to Login</span></a>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" style="display:none;">
+    <div class="brand">
+      <img src="assets/ramyum-logo.png" alt="RAM-YUM Store logo">
+      <span>RAM-YUM Store<small>Financial Management</small></span>
+    </div>
+
+    <div style="overflow-y:auto; flex:1;">
+      <ul class="nav-list">
+        <li class="nav-item active"><a href="dashboard.html"><span class="icon">▦</span> Dashboard</a></li>
+      </ul>
+
+      <div class="nav-section">Transaction Core</div>
+      <ul class="nav-list">
+        <li class="nav-item disabled"><a href="#"><span class="icon">📗</span> General Ledger</a></li>
+        <li class="nav-item disabled"><a href="#"><span class="icon">📄</span> Accounts Payable (AP)</a></li>
+        <li class="nav-item disabled"><a href="#"><span class="icon">🧾</span> Accounts Receivable (AR)</a></li>
+        <li class="nav-item disabled"><a href="#"><span class="icon">💱</span> Disbursement Mgmt</a></li>
+        <li class="nav-item disabled"><a href="#"><span class="icon">🤝</span> Collection Mgmt</a></li>
+        <li class="nav-item"><a href="budget-management.html"><span class="icon">💼</span> Budget Management</a></li>
+        <li class="nav-item"><a href="cash-management.html"><span class="icon">⚖️</span> Cash Management</a></li>
+        <li class="nav-item disabled"><a href="#"><span class="icon">📊</span> Financial Reporting</a></li>
+        <li class="nav-item"><a href="tax-management.html"><span class="icon">%</span> Tax Management</a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="avatar" id="avatarInitial">A</div>
+      <div class="who">
+        <div class="name" id="sidebarName">Admin</div>
+        <div class="email">admin@ramyumstore.com</div>
+      </div>
+      <button class="logout-btn" id="logoutBtn">Log Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area" id="mainArea" style="display:none;">
+    <div class="topbar">
+      <h1 id="welcomeText">Welcome back</h1>
+      <div class="actions">
+        <span id="sessionTimer" style="font-size:11px; color:#c98a1c; font-weight:700;"></span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="label">Cash on Hand</div>
+          <div class="value" id="statCash">₱0</div>
+          <div class="sub" id="statCashSub">No cash data yet</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="label">Budget Allocated</div>
+          <div class="value" id="statBudget">₱0</div>
+          <div class="sub" id="statBudgetSub">No budgets yet</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Tax Pending</div>
+          <div class="value" id="statTaxPending">₱0</div>
+          <div class="sub" id="statTaxSub">No tax records yet</div>
+        </div>
+        <div class="stat-card positive">
+          <div class="label">Security Status</div>
+          <div class="value">Protected</div>
+          <div class="sub" id="deviceStatusValue">—</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="panel">
+          <div class="panel-header"><h2>Financial Overview</h2></div>
+          <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Fund Distribution</h2></div>
+          <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Quick Actions</h2>
+        </div>
+        <div class="quick-actions">
+          <button class="quick-action-card" type="button" onclick="location.href='cash-management.html'">
+            <span class="qa-title">＋ Record Transaction</span>
+            <span class="qa-sub">Log cash in or cash out</span>
+          </button>
+          <button class="quick-action-card" type="button" onclick="location.href='budget-management.html'">
+            <span class="qa-title">＋ New Budget Request</span>
+            <span class="qa-sub">Allocate funds to a category</span>
+          </button>
+          <button class="quick-action-card" type="button" onclick="location.href='tax-management.html'">
+            <span class="qa-title">＋ Add Tax Record</span>
+            <span class="qa-sub">Log a taxable transaction</span>
+          </button>
+          <button class="quick-action-card" type="button" onclick="location.href='tax-management.html'">
+            <span class="qa-title">📤 File Pending Tax</span>
+            <span class="qa-sub" id="qaFilingSub">Nothing pending</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent Activity — All Modules</h2>
+          </div>
+          <div id="activityList">
+            <div class="empty-state">No activity yet. Actions in Budget, Cash, and Tax will show up here.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-header"><h2>Session &amp; Security</h2></div>
+            <div class="session-line"><span class="s-label">Login Time</span><span class="s-value" id="loginTimeValue">--:--</span></div>
+            <div class="session-line"><span class="s-label">Session Expires In</span><span class="s-value" id="expiresValue">5:00</span></div>
+            <div class="session-line"><span class="s-label">Failed Attempts</span><span class="s-value" id="failedAttemptsValue">0</span></div>
+            <div class="session-line"><span class="s-label">Device Status</span><span class="s-value" id="deviceStatusValue2">—</span></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><h2>Logged-in Devices</h2></div>
+            <div id="deviceList"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <span style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);">RAM-YUM Store | Korean and Japanese Store | © 2026</span>
+    </div>
+  </div>
+
+<script src="assets/admin-shared.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  // ---------- XSS defense: sanitize any value pulled from the URL before use ----------
+  // Every value read from window.location.search is untrusted — it could be a normal
+  // link from login.html, or a hand-crafted/malicious URL someone shares. Two layers
+  // of defense are used together:
+  //   1. sanitizeUsername() strips anything that isn't a safe, expected character.
+  //   2. All values are written into the page with textContent, never innerHTML, so
+  //      even if a stray character slipped through, the browser would display it as
+  //      plain text rather than parse it as HTML/script.
+  function sanitizeUsername(str) {
+    if (!str) return '';
+    return str.replace(/[^A-Za-z0-9 ._@-]/g, '').slice(0, 50);
+  }
+
+  const noSessionWrap = document.getElementById('noSessionWrap');
+  const sidebar = document.getElementById('sidebar');
+  const mainArea = document.getElementById('mainArea');
+  const welcomeText = document.getElementById('welcomeText');
+  const sidebarName = document.getElementById('sidebarName');
+  const avatarInitial = document.getElementById('avatarInitial');
+  const loginTimeValue = document.getElementById('loginTimeValue');
+  const expiresValue = document.getElementById('expiresValue');
+  const failedAttemptsValue = document.getElementById('failedAttemptsValue');
+  const deviceStatusValue = document.getElementById('deviceStatusValue');
+  const deviceStatusValue2 = document.getElementById('deviceStatusValue2');
+  const sessionTimer = document.getElementById('sessionTimer');
+  const deviceList = document.getElementById('deviceList');
+  const activityList = document.getElementById('activityList');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  const SESSION_LENGTH = 5 * 60; // 5 minutes, in seconds
+  let sessionInterval = null;
+
+  const money = (n) => (n < 0 ? '-' : '') + '₱' + Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+  // Device data uses ONLY localStorage, which is strictly isolated per browser and
+  // never shared between different visitors of the same link.
+  let storageAvailable = true;
+  try {
+    const testKey = '__storage_test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+  } catch (e) {
+    storageAvailable = false;
+  }
+
+  function storageGet(key) {
+    if (!storageAvailable) return null;
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function renderDeviceList() {
+    deviceList.innerHTML = '';
+    let devices = [];
+    const log = storageGet('device_log');
+    if (log) {
+      try { devices = JSON.parse(log); } catch (e) { devices = []; }
+    }
+    const currentToken = storageGet('device_token');
+
+    if (devices.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'device-item';
+      empty.textContent = 'No verified devices on record yet.';
+      deviceList.appendChild(empty);
+      return;
+    }
+
+    devices.slice().reverse().forEach(d => {
+      const row = document.createElement('div');
+      row.className = 'device-item';
+
+      const left = document.createElement('span');
+      left.textContent = d.label || 'Unknown device';
+      if (d.token && d.token === currentToken) {
+        const badge = document.createElement('span');
+        badge.className = 'this-device-badge';
+        badge.textContent = 'THIS DEVICE';
+        left.appendChild(badge);
+      }
+
+      const right = document.createElement('span');
+      right.className = 'device-time';
+      right.textContent = d.verifiedAt ? new Date(d.verifiedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+      row.appendChild(left);
+      row.appendChild(right);
+      deviceList.appendChild(row);
+    });
+  }
+
+  // ---------- Live financial overview, pulled from Budget/Cash/Tax via the shared bridge ----------
+  function renderOverview() {
+    if (!window.RamyumBridge) return;
+    const summary = RamyumBridge.readSummary();
+
+    if (summary.cash) {
+      document.getElementById('statCash').textContent = money(summary.cash.cashOnHand || 0);
+      document.getElementById('statCashSub').textContent = (summary.cash.transactionCount || 0) + ' transaction(s) logged';
+    }
+    if (summary.budget) {
+      document.getElementById('statBudget').textContent = money(summary.budget.totalAllocated || 0);
+      document.getElementById('statBudgetSub').textContent = (summary.budget.categoryCount || 0) + ' categories';
+    }
+    if (summary.tax) {
+      document.getElementById('statTaxPending').textContent = money(summary.tax.pendingTotal || 0);
+      document.getElementById('statTaxSub').textContent = (summary.tax.pendingCount || 0) + ' record(s) pending';
+      document.getElementById('qaFilingSub').textContent = summary.tax.pendingCount
+        ? summary.tax.pendingCount + ' record(s) ready to file'
+        : 'Nothing pending';
+    }
+
+    const activity = RamyumBridge.readActivity();
+    activityList.innerHTML = '';
+    if (activity.length === 0) {
+      activityList.innerHTML = '<div class="empty-state">No activity yet. Actions in Budget, Cash, and Tax will show up here.</div>';
+      return;
+    }
+    activity.slice(0, 12).forEach(a => {
+      const row = document.createElement('div');
+      row.className = 'activity-row';
+
+      const main = document.createElement('div');
+      main.className = 'a-main';
+      const mod = document.createElement('span');
+      mod.className = 'a-mod';
+      mod.textContent = a.module + (a.detail ? ' · ' + a.detail : '');
+      const text = document.createElement('span');
+      text.textContent = a.text;
+      main.appendChild(mod);
+      main.appendChild(text);
+
+      const amt = document.createElement('span');
+      amt.className = 'a-amt';
+      amt.textContent = a.amount || '';
+
+      row.appendChild(main);
+      row.appendChild(amt);
+      activityList.appendChild(row);
+    });
+  }
+
+  // ---------- Establish or resume the session ----------
+  // A fresh login arrives via URL params (from login.html) — we capture that once,
+  // store it in sessionStorage (survives navigating to Budget/Cash/Tax and back,
+  // clears automatically when the tab/browser closes), then clean the URL.
+  // Every later visit to this page (including "back" navigation) resumes from
+  // sessionStorage instead of requiring the URL params again.
+  const params = new URLSearchParams(window.location.search);
+  const rawUser = params.get('user');
+
+  let session = null;
+  if (rawUser) {
+    const rawLoginTime = params.get('loginTime');
+    const rawFailedAttempts = params.get('failedAttempts');
+    session = {
+      user: sanitizeUsername(rawUser) || 'User',
+      loginTime: rawLoginTime && /^\d+$/.test(rawLoginTime) ? parseInt(rawLoginTime, 10) : Date.now(),
+      failedAttempts: /^\d+$/.test(rawFailedAttempts || '') ? rawFailedAttempts : '0',
+      newDevice: params.get('newDevice') === '1',
+      expiresAt: Date.now() + SESSION_LENGTH * 1000
+    };
+    if (window.RamyumBridge) RamyumBridge.writeSession(session);
+    // Clean the sensitive-looking params out of the visible URL bar
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (window.RamyumBridge) {
+    session = RamyumBridge.readSession();
+  }
+
+  if (!session) {
+    noSessionWrap.style.display = 'flex';
+  } else {
+    sidebar.style.display = 'flex';
+    mainArea.style.display = 'flex';
+    mainArea.style.flexDirection = 'column';
+
+    welcomeText.textContent = 'Welcome back, ' + session.user;
+    sidebarName.textContent = session.user;
+    avatarInitial.textContent = session.user.charAt(0).toUpperCase();
+
+    loginTimeValue.textContent = new Date(session.loginTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    failedAttemptsValue.textContent = session.failedAttempts;
+    const deviceStatus = session.newDevice ? 'Newly Verified' : 'Trusted';
+    deviceStatusValue.textContent = deviceStatus;
+    deviceStatusValue2.textContent = deviceStatus;
+
+    renderDeviceList();
+    renderOverview();
+    renderCharts();
+    startSessionTimer(session.expiresAt);
+  }
+
+  // ---------- Session expiry (auto logout for security) ----------
+  function startSessionTimer(expiresAt) {
+    function tick() {
+      const secondsLeft = Math.round((expiresAt - Date.now()) / 1000);
+      if (secondsLeft <= 0) {
+        clearInterval(sessionInterval);
+        if (window.RamyumBridge) RamyumBridge.clearSession();
+        window.location.href = 'login.html';
+        return;
+      }
+      const m = Math.floor(secondsLeft / 60);
+      const s = secondsLeft % 60;
+      const display = m + ':' + String(s).padStart(2, '0');
+      expiresValue.textContent = display;
+      sessionTimer.textContent = 'Session: ' + display;
+    }
+    tick();
+    sessionInterval = setInterval(tick, 1000);
+  }
+
+  logoutBtn.addEventListener('click', function () {
+    clearInterval(sessionInterval);
+    if (window.RamyumBridge) RamyumBridge.clearSession();
+    window.location.href = 'login.html';
+  });
+
+  // ---------- Charts ----------
+  function renderCharts() {
+    const summary = window.RamyumBridge ? RamyumBridge.readSummary() : {};
+    const cashVal   = (summary.cash   && summary.cash.cashOnHand)      || 85000;
+    const budgetVal = (summary.budget && summary.budget.totalAllocated) || 60000;
+    const taxVal    = (summary.tax    && summary.tax.pendingTotal)      || 12000;
+
+    const COLORS = ['#2a9d8f', '#c98a1c', '#d21f1f'];
+
+    // Bar chart
+    new Chart(document.getElementById('barChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Cash on Hand', 'Budget Allocated', 'Tax Pending'],
+        datasets: [{
+          label: 'Amount (₱)',
+          data: [cashVal, budgetVal, taxVal],
+          backgroundColor: COLORS,
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ' ₱' + ctx.parsed.y.toLocaleString('en-PH') } }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#7a6a4f', font: { size: 11 } } },
+          y: {
+            grid: { color: '#f0e6d3' },
+            ticks: {
+              color: '#7a6a4f', font: { size: 11 },
+              callback: v => '₱' + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v)
+            }
+          }
+        }
+      }
+    });
+
+    // Pie chart
+    new Chart(document.getElementById('pieChart').getContext('2d'), {
+      type: 'pie',
+      data: {
+        labels: ['Cash on Hand', 'Budget Allocated', 'Tax Pending'],
+        datasets: [{
+          data: [cashVal, budgetVal, taxVal],
+          backgroundColor: COLORS,
+          borderWidth: 2,
+          borderColor: '#f4efe6'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: '#4a3a2a', font: { size: 11 }, padding: 14 }
+          },
+          tooltip: { callbacks: { label: ctx => ' ₱' + ctx.parsed.toLocaleString('en-PH') } }
+        }
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

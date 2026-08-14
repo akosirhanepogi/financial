@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts Receivable - Ram-Yum Financial</title>
+    <!-- Google Fonts: Glory and Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Glory:ital,wght@0,400;0,500;0,600;0,800;1,400&family=Roboto:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="roles.js"></script>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" placeholder="Search receivable entries...">
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+            <button class="icon-btn" style="cursor: pointer;"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- ==================== SIDEBAR START ==================== -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img src="image/logo.png" alt="Ram-Yum Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>RAM-YUM</h1>
+                    <p>KOREAN & JAPANESE STORE</p>
+                </div>
+            </div>
+
+            <!-- Navigation Sidebar -->
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <div class="menu-section-title">TRANSACTION CORE</div>
+                <a href="general-ledger.html" class="nav-item"><i class="fa-solid fa-book"></i> General Ledger</a>
+                <a href="accounts-payable.html" class="nav-item"><i class="fa-solid fa-file-invoice-dollar"></i> Accounts Payable (AP)</a>
+                <a href="accounts-receivable.html" class="nav-item"><i class="fa-solid fa-receipt"></i> Accounts Receivable (AR)</a>
+                <a href="disbursement-management.html" class="nav-item"><i class="fa-solid fa-money-bill-transfer"></i> Disbursement Management</a>
+                <a href="collection-management.html" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Collection Management</a>
+                <a href="budget-management.html" class="nav-item active"><i class="fa-solid fa-wallet"></i> Budget Management</a>
+                <a href="cash-management.html" class="nav-item"><i class="fa-solid fa-scale-balanced"></i> Cash Management</a>
+                <a href="financial-reporting.html" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Financial Reporting</a>
+                <a href="tax-management.html" class="nav-item"><i class="fa-solid fa-percent"></i> Tax Management</a>
+            </nav>
+
+            <div class="sidebar-user">
+    <div class="user-avatar">
+        <i class="fa-solid fa-circle-user"></i>
+    </div>
+    <div class="user-info">
+        <span class="user-name">Loading...</span>
+        <!-- Added the class "user-email" here to easily change it via JavaScript -->
+        <span class="user-email">loading@gmail.com</span> 
+    </div>
+    <i class="fa-solid fa-ellipsis-vertical user-more"></i>
+</div>
+        </aside>
+<main class="content-area">
+
+            <!-- Page Heading & Controls -->
+            <div class="welcome-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <h2>Budget Management</h2>
+                    <p>Track allocated, spent, and remaining budget by category for Ram-Yum Store</p>
+                </div>
+                <button class="action-restricted-btn" id="openModalBtn" style="background-color: #CE1126; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+                    <i class="fa-solid fa-plus"></i> New Budget Request
+                </button>
+            </div>
+
+            <!-- Budget Summary Cards -->
+            <section class="stat-cards" style="margin-bottom: 24px;">
+                <div class="card">
+                    <h3 id="totalBudgetCard" class="card-num" style="color: #1A1A1A;">₱0.00</h3>
+                    <p class="card-label">Total Budget</p>
+                </div>
+                <div class="card">
+                    <h3 id="allocatedCard" class="card-num" style="color: #F2994A;">₱0.00</h3>
+                    <p class="card-label">Allocated</p>
+                </div>
+                <div class="card">
+                    <h3 id="spentCard" class="card-num" style="color: #c62828;">₱0.00</h3>
+                    <p class="card-label">Spent To Date</p>
+                </div>
+                <div class="card">
+                    <h3 id="remainingCard" class="card-num" style="color: #2e7d32;">₱0.00</h3>
+                    <p class="card-label">Remaining</p>
+                </div>
+            </section>
+
+            <div class="panel" style="margin-bottom: 24px;">
+                <div class="panel-header"><h2>Budget Request Notifications</h2></div>
+                <div style="display:flex; flex-wrap:wrap; gap:12px; padding:16px 20px;">
+                    <span style="background:#fff8e1; color:#f2994a; padding:10px 14px; border-radius: 999px; font-size:13px; display:inline-flex; align-items:center; gap:8px;"><i class="fa-regular fa-bell"></i> Weekly: 0 requests</span>
+                    <span style="background:#e8f5e9; color:#2e7d32; padding:10px 14px; border-radius: 999px; font-size:13px; display:inline-flex; align-items:center; gap:8px;"><i class="fa-regular fa-bell"></i> Monthly: 0 requests</span>
+                    <span style="background:#e3f2fd; color:#1565c0; padding:10px 14px; border-radius: 999px; font-size:13px; display:inline-flex; align-items:center; gap:8px;"><i class="fa-regular fa-bell"></i> Yearly: 0 requests</span>
+                </div>
+            </div>
+
+            <!-- Budget by Category Table -->
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 24px;">
+                <div style="padding: 16px 20px; border-bottom: 1px solid #eee; font-weight: 600; color: #1A1A1A;">Budget by Category</div>
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #eee; color: #555; font-weight: 600;">
+                            <th style="padding: 14px 16px;">Category</th>
+                            <th style="padding: 14px 16px; text-align: right;">Allocated</th>
+                            <th style="padding: 14px 16px; text-align: right;">Spent</th>
+                            <th style="padding: 14px 16px; text-align: right;">Remaining</th>
+                            <th style="padding: 14px 16px;">Usage</th>
+                            <th style="padding: 14px 16px;">Status</th>
+                            <th style="padding: 14px 16px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="budgetTableBody" style="color: #333;">
+                        <tr id="budgetEmptyRow">
+                            <td colspan="7" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-folder-open" style="font-size: 28px; color: #ccc;"></i>
+                                    <span>No budget categories yet. Click "New Budget Request" to begin.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Recent Budget Activity -->
+            <div style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden;">
+                <div style="padding: 16px 20px; border-bottom: 1px solid #eee; font-weight: 600; color: #1A1A1A;">Recent Budget Activity</div>
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                    <thead>
+                        <tr style="background-color: #f8f9fa; border-bottom: 2px solid #eee; color: #555; font-weight: 600;">
+                            <th style="padding: 14px 16px;">Date</th>
+                            <th style="padding: 14px 16px;">Description</th>
+                            <th style="padding: 14px 16px;">Category</th>
+                            <th style="padding: 14px 16px; text-align: right;">Amount</th>
+                            <th style="padding: 14px 16px;">By</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityTableBody" style="color: #333;">
+                        <tr id="activityEmptyRow">
+                            <td colspan="5" style="padding: 30px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">No activity yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== NEW BUDGET REQUEST POP-UP BOX ==================== -->
+    <div id="budgetModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 420px; border-radius: 8px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Glory', sans-serif;">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h3 style="font-size: 20px; color: #1A1A1A;"><i class="fa-solid fa-wallet" style="color: #CE1126; margin-right: 8px;"></i>New Budget Request</h3>
+                <button id="closeModalBtn" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+
+            <div id="budgetModalError" style="display:none; background:#ffebee; color:#c62828; padding:10px 12px; border-radius:6px; font-size:13px; margin-bottom:14px;"></div>
+
+            <form id="budgetForm">
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Category Name</label>
+                    <input type="text" id="categoryInput" maxlength="40" placeholder="e.g., Inventory &amp; Ingredients" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Allocated Amount (₱)</label>
+                    <input type="number" id="allocatedInput" min="1" step="0.01" placeholder="e.g., 50000" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #eee; padding-top: 16px;">
+                    <button type="button" id="cancelModalBtn" style="padding: 10px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-weight: 600; color: #666;">Cancel</button>
+                    <button type="submit" style="padding: 10px 20px; border: none; background: #CE1126; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Add Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== RECORD SPEND POP-UP BOX ==================== -->
+    <div id="spendModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; width: 380px; border-radius: 8px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Glory', sans-serif;">
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 12px;">
+                <h3 style="font-size: 18px; color: #1A1A1A;"><i class="fa-solid fa-money-bill-wave" style="color: #CE1126; margin-right: 8px;"></i>Record Spend — <span id="spendCategoryName"></span></h3>
+                <button id="closeSpendModalBtn" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+
+            <div id="spendModalError" style="display:none; background:#ffebee; color:#c62828; padding:10px 12px; border-radius:6px; font-size:13px; margin-bottom:14px;"></div>
+
+            <form id="spendForm">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px;">Amount Spent (₱)</label>
+                    <input type="number" id="spendAmountInput" min="0.01" step="0.01" placeholder="e.g., 5000" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #eee; padding-top: 16px;">
+                    <button type="button" id="cancelSpendModalBtn" style="padding: 10px 16px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-weight: 600; color: #666;">Cancel</button>
+                    <button type="submit" style="padding: 10px 20px; border: none; background: #CE1126; color: white; border-radius: 6px; cursor: pointer; font-weight: 600;">Record Spend</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== BUDGET MANAGEMENT LOGIC ==================== -->
+    <script>
+    const modal = document.getElementById('budgetModal');
+    const openBtn = document.getElementById('openModalBtn');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const cancelBtn = document.getElementById('cancelModalBtn');
+    const budgetForm = document.getElementById('budgetForm');
+    const budgetModalError = document.getElementById('budgetModalError');
+
+    const spendModal = document.getElementById('spendModal');
+    const closeSpendBtn = document.getElementById('closeSpendModalBtn');
+    const cancelSpendBtn = document.getElementById('cancelSpendModalBtn');
+    const spendForm = document.getElementById('spendForm');
+    const spendModalError = document.getElementById('spendModalError');
+    const spendCategoryName = document.getElementById('spendCategoryName');
+
+    const budgetTableBody = document.getElementById('budgetTableBody');
+    const activityTableBody = document.getElementById('activityTableBody');
+    const totalBudgetCard = document.getElementById('totalBudgetCard');
+    const allocatedCard = document.getElementById('allocatedCard');
+    const spentCard = document.getElementById('spentCard');
+    const remainingCard = document.getElementById('remainingCard');
+
+    // Load existing budgets/activity from browser memory or start empty
+    let budgets = JSON.parse(localStorage.getItem('budgetCategories')) || [];
+    let activity = JSON.parse(localStorage.getItem('budgetActivity')) || [];
+    let nextBudgetId = budgets.length ? Math.max(...budgets.map(b => b.id)) + 1 : 1;
+    let pendingSpendId = null;
+
+    function money(n) {
+        return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function sanitizeText(str, max) {
+        return (str || '').replace(/[<>"'`]/g, '').trim().slice(0, max);
+    }
+
+    function todayLabel() {
+        return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderCards() {
+        const totalBudget = budgets.reduce((s, b) => s + b.allocated, 0);
+        const spent = budgets.reduce((s, b) => s + b.spent, 0);
+        const remaining = totalBudget - spent;
+
+        totalBudgetCard.textContent = money(totalBudget);
+        allocatedCard.textContent = money(totalBudget);
+        spentCard.textContent = money(spent);
+        remainingCard.textContent = money(remaining);
+    }
+
+    function renderTable() {
+        budgetTableBody.innerHTML = '';
+
+        if (budgets.length === 0) {
+            budgetTableBody.innerHTML = `
+                <tr id="budgetEmptyRow">
+                    <td colspan="7" style="padding: 40px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">
+                        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-folder-open" style="font-size: 28px; color: #ccc;"></i>
+                            <span>No budget categories yet. Click "New Budget Request" to begin.</span>
+                        </div>
+                    </td>
+                </tr>`;
+            renderCards();
+            return;
+        }
+
+        budgets.forEach(b => {
+            const pct = b.allocated > 0 ? (b.spent / b.allocated) * 100 : 0;
+            const clamped = Math.min(100, pct);
+            let barColor = '#2e7d32';
+            let badge = '<span style="background:#e8f5e9; color:#1b5e20; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600;">On Track</span>';
+            if (pct > 100) {
+                barColor = '#c62828';
+                badge = '<span style="background:#ffebee; color:#c62828; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600;">Over Budget</span>';
+            } else if (pct >= 90) {
+                barColor = '#F2994A';
+                badge = '<span style="background:#fff3e0; color:#e65100; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600;">Near Limit</span>';
+            } else if (pct >= 100) {
+                badge = '<span style="background:#e8f5e9; color:#1b5e20; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600;">Fully Used</span>';
+            }
+
+            const row = document.createElement('tr');
+            row.style.borderBottom = '1px solid #eee';
+            row.innerHTML = `
+                <td style="padding: 14px 16px;">${b.name}</td>
+                <td style="padding: 14px 16px; text-align: right;">${money(b.allocated)}</td>
+                <td style="padding: 14px 16px; text-align: right;">${money(b.spent)}</td>
+                <td style="padding: 14px 16px; text-align: right;">${money(b.allocated - b.spent)}</td>
+                <td style="padding: 14px 16px; min-width: 130px;">
+                    <div style="background:#f0e5e5; border-radius:6px; height:8px; overflow:hidden;">
+                        <div style="height:100%; width:${clamped}%; background:${barColor}; border-radius:6px;"></div>
+                    </div>
+                </td>
+                <td style="padding: 14px 16px;">${badge}</td>
+                <td style="padding: 14px 16px;">
+                    <button data-id="${b.id}" class="record-spend-btn" style="padding:6px 12px; font-size:12px; font-weight:600; border:1px solid #ddd; background:white; border-radius:6px; cursor:pointer; color:#CE1126;">Record Spend</button>
+                </td>
+            `;
+            budgetTableBody.appendChild(row);
+        });
+
+        document.querySelectorAll('.record-spend-btn').forEach(btn => {
+            btn.addEventListener('click', () => openSpendModal(parseInt(btn.getAttribute('data-id'), 10)));
+        });
+
+        renderCards();
+    }
+
+    function renderActivity() {
+        activityTableBody.innerHTML = '';
+        if (activity.length === 0) {
+            activityTableBody.innerHTML = `<tr id="activityEmptyRow"><td colspan="5" style="padding: 30px 16px; text-align: center; color: #888; font-style: italic; background-color: #fafafa;">No activity yet.</td></tr>`;
+            return;
+        }
+        activity.forEach(a => {
+            const row = document.createElement('tr');
+            row.style.borderBottom = '1px solid #eee';
+            row.innerHTML = `
+                <td style="padding: 14px 16px;">${a.date}</td>
+                <td style="padding: 14px 16px;">${a.description}</td>
+                <td style="padding: 14px 16px;">${a.category}</td>
+                <td style="padding: 14px 16px; text-align: right;">${a.amount}</td>
+                <td style="padding: 14px 16px;">${a.by}</td>
+            `;
+            activityTableBody.appendChild(row);
+        });
+    }
+
+    function addActivity(description, category, amount) {
+        activity.unshift({ date: todayLabel(), description, category, amount, by: 'Admin' });
+        activity = activity.slice(0, 20);
+        localStorage.setItem('budgetActivity', JSON.stringify(activity));
+        renderActivity();
+    }
+
+    // ---------- New Budget Request modal ----------
+    openBtn.addEventListener('click', () => {
+        budgetForm.reset();
+        budgetModalError.style.display = 'none';
+        modal.style.display = 'flex';
+    });
+    closeBtn.addEventListener('click', () => modal.style.display = 'none');
+    cancelBtn.addEventListener('click', () => modal.style.display = 'none');
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    budgetForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = sanitizeText(document.getElementById('categoryInput').value, 40);
+        const allocated = parseFloat(document.getElementById('allocatedInput').value);
+
+        if (!name) {
+            budgetModalError.textContent = 'Please enter a category name.';
+            budgetModalError.style.display = 'block';
+            return;
+        }
+        if (!allocated || allocated <= 0) {
+            budgetModalError.textContent = 'Please enter a valid allocated amount.';
+            budgetModalError.style.display = 'block';
+            return;
+        }
+
+        budgets.push({ id: nextBudgetId++, name, allocated, spent: 0 });
+        localStorage.setItem('budgetCategories', JSON.stringify(budgets));
+        addActivity('New budget request added', name, money(allocated));
+        renderTable();
+
+        budgetForm.reset();
+        modal.style.display = 'none';
+    });
+
+    // ---------- Record Spend modal ----------
+    function openSpendModal(id) {
+        const cat = budgets.find(b => b.id === id);
+        if (!cat) return;
+        pendingSpendId = id;
+        spendCategoryName.textContent = cat.name;
+        spendForm.reset();
+        spendModalError.style.display = 'none';
+        spendModal.style.display = 'flex';
+    }
+    closeSpendBtn.addEventListener('click', () => spendModal.style.display = 'none');
+    cancelSpendBtn.addEventListener('click', () => spendModal.style.display = 'none');
+    window.addEventListener('click', (e) => { if (e.target === spendModal) spendModal.style.display = 'none'; });
+
+    spendForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(document.getElementById('spendAmountInput').value);
+
+        if (!amount || amount <= 0) {
+            spendModalError.textContent = 'Please enter a valid spend amount.';
+            spendModalError.style.display = 'block';
+            return;
+        }
+
+        const cat = budgets.find(b => b.id === pendingSpendId);
+        if (cat) {
+            cat.spent += amount;
+            localStorage.setItem('budgetCategories', JSON.stringify(budgets));
+            addActivity('Spend recorded', cat.name, '-' + money(amount));
+            renderTable();
+        }
+        spendModal.style.display = 'none';
+    });
+
+    // This should remain as your very last line
+    RamyumRoles.mountUserBadge();
+    renderTable();
+    renderActivity();
+    </script>
+ <script src="settings.js"></script>
+</body>
+</html>
